@@ -1,0 +1,16 @@
+# プロジェクトでは .gitignore という名前で置く
+node_modules/
+dist/
+shots/
+tests/.*.log
+.DS_Store
+.env
+.env.*
+.wrangler/
+
+# push対象外（引き継ぎ用README参照）
+screenshots/
+v1_backup/
+v2_backup/
+v3_backup/
+claude-run*.log
