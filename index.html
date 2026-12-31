@@ -464,7 +464,7 @@ var EmaCore = (function () {
 
   /* ---- 共有 ---- */
   var SITE = 'https://game.chozo.net/choema-2027/', WATERMARK = '超 絵馬 2027 game.chozo.net';
-  var SHARE_TEXT = '絵馬に願いごとを書いて、神社に掛けました。 #超絵馬2027'; // 書いた願いの中身は入れない
+  var SHARE_TEXT = '絵馬に願いごとを書きました。 #超絵馬2027'; // 書いた願いの中身は入れない
   function shareMethod(nav, file) { try { return file && nav.share && nav.canShare && nav.canShare({ files: [file] }) ? 'share' : 'download'; } catch (e) { return 'download'; } }
   function xUrl() { return 'https://x.com/intent/post?text=' + encodeURIComponent(SHARE_TEXT) + '&url=' + encodeURIComponent(SITE); }
   function pasteKey(platform) { return /mac|iphone|ipad/i.test(platform || '') ? '⌘ + V' : 'Ctrl + V'; }
@@ -1094,7 +1094,7 @@ var EmaCore = (function () {
     }, function () { save('画像を保存しました'); xGuide('画像を保存しました', ['Xの投稿画面が開いたら、画像のボタンから', '「' + s.name + '」を選んでください']); });
   }
   function share(s, closed) { // 押した直後に呼ぶ（iOS は間が空くと拒否する）
-    navigator.share({ files: [fileOf(s)], text: C.SHARE_TEXT + '\n' + C.SITE }).catch(function (e) { if (e && e.name === 'AbortError') closed(); else pasteToX(s); });
+    navigator.share({ files: [fileOf(s)], text: C.SHARE_TEXT + ' ' + C.SITE }).catch(function (e) { if (e && e.name === 'AbortError') closed(); else pasteToX(s); });
   }
   $('shPost').onclick = function () {
     var s = shots[kind]; if (!s) return;
