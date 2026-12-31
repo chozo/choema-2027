@@ -221,8 +221,8 @@
   <section id="sheet" class="modal gone" role="dialog" aria-label="画像にする">
     <div class="row pick"><button id="pkScene" aria-pressed="true">絵馬掛けの景色</button><button id="pkEma" aria-pressed="false">絵馬だけ</button></div>
     <img id="shot" alt="書き出した絵馬の画像">
-    <button class="go" id="shShare">共有する</button>
-    <div class="row"><button class="act" id="shSave">画像を保存</button><button class="act" id="shX">Xに投稿</button><button class="act" id="shClose">とじる</button></div>
+    <button class="go" id="shPost">Xに投稿</button>
+    <div class="row"><button class="act" id="shSave">画像を保存</button><button class="act gone" id="shOther">ほかで共有</button><button class="act" id="shClose">とじる</button></div>
     <small id="xNote"></small>
   </section>
 
@@ -1060,23 +1060,23 @@ var EmaCore = (function () {
       if (kind === k) { $('shot').src = shots[k].url; ready(true); }
     }, 'image/png');
   }
-  function ready(on) { $('shShare').disabled = $('shSave').disabled = $('shX').disabled = !on; if (on) xNote(); }
+  function ready(on) { ['shPost', 'shSave', 'shOther'].forEach(function (id) { $(id).disabled = !on; }); }
   function fileOf(s) { try { return s ? new File([s.blob], s.name, { type: 'image/png' }) : null; } catch (e) { return null; /* File 非対応 */ } }
-  $('btnShare').onclick = function () { sfx.hush(); show('sheet', true); openShot('scene'); };
+  $('btnShare').onclick = function () { sfx.hush(); postLabels(); show('sheet', true); openShot('scene'); };
   $('pkScene').onclick = function () { openShot('scene'); }; $('pkEma').onclick = function () { openShot('ema'); };
   $('shClose').onclick = closeSheet;
   function clickLink(set) { var l = document.createElement('a'); set(l); l.style.display = 'none'; document.body.appendChild(l); l.click(); document.body.removeChild(l); }
   function save(msg) { var s = shots[kind]; if (!s) return; clickLink(function (l) { l.href = s.url; l.download = s.name; }); toast(msg); }
   $('shSave').onclick = function () { save('画像を保存しました'); };
-  $('shShare').onclick = function () {
-    var s = shots[kind], file = fileOf(s); if (!s) return;
-    if (C.shareMethod(navigator, file) !== 'share') { save('この環境では共有できないため、画像を保存しました'); return; }
-    navigator.share({ files: [file], title: '超 絵馬 2027', text: C.SHARE_TEXT }).catch(function (e) { if (!e || e.name !== 'AbortError') save('共有できなかったため、画像を保存しました'); });
-  };
-  /* X の投稿画面には、リンクから画像を渡せない。スマホは共有の一覧から X アプリへ画像を渡す。PC と、共有できないスマホでは、
-     画像をコピーしておき、投稿画面で貼り付けてもらう（コピーもできなければ保存） */
+  /* X の投稿画面には、リンクから画像を渡せない。スマホは「SNSに投稿」で共有の一覧を開き、選んだアプリへ画像を渡す。
+     PC（一覧に X が出ないことが多い）と、共有できないスマホは「Xに投稿」。画像をコピーし、投稿画面で貼り付けてもらう（コピーもできなければ保存） */
   var pc = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
-  function xNote() { $('xNote').textContent = !pc && C.shareMethod(navigator, fileOf(shots[kind])) === 'share' ? '「Xに投稿」を押して、一覧から X を選ぶと画像が付きます' : 'Xには、コピーした画像を貼り付けて投稿できます'; }
+  function canShare(file) { return C.shareMethod(navigator, file) === 'share'; }
+  function viaShare() { return !pc && canShare(fileOf({ blob: '', name: 'a.png' })); }
+  function postLabels() {
+    var sns = viaShare(); $('shPost').textContent = sns ? 'SNSに投稿' : 'Xに投稿'; show('shOther', pc && canShare(fileOf({ blob: '', name: 'a.png' })));
+    $('xNote').textContent = sns ? '一覧からアプリを選ぶと、画像が付きます' : 'Xには、コピーした画像を貼り付けて投稿できます';
+  }
   function openX() { clickLink(function (l) { l.href = C.xUrl(); l.target = '_blank'; l.rel = 'noopener noreferrer'; }); }
   function copyImage(blob) { // 押した直後に呼ぶ（Safari は間が空くと拒否する）
     try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); } catch (e) { return Promise.reject(e); }
@@ -1093,13 +1093,14 @@ var EmaCore = (function () {
       else xGuide('画像をコピーしました', ['Xの投稿画面が開いたら、文章の欄を', '長押しして '], 'ペースト', ' を選ぶと、画像が付きます');
     }, function () { save('画像を保存しました'); xGuide('画像を保存しました', ['Xの投稿画面が開いたら、画像のボタンから', '「' + s.name + '」を選んでください']); });
   }
-  $('shX').onclick = function () {
-    var s = shots[kind], file = fileOf(s); if (!s) return;
-    if (pc || C.shareMethod(navigator, file) !== 'share') { pasteToX(s); return; }
-    navigator.share({ files: [file], text: C.SHARE_TEXT + '\n' + C.SITE }).catch(function (e) {
-      if (e && e.name === 'AbortError') toast('一覧に X がないときは、「画像を保存」して X で添えてください'); else pasteToX(s);
-    });
+  function share(s, closed) { // 押した直後に呼ぶ（iOS は間が空くと拒否する）
+    navigator.share({ files: [fileOf(s)], text: C.SHARE_TEXT + '\n' + C.SITE }).catch(function (e) { if (e && e.name === 'AbortError') closed(); else pasteToX(s); });
+  }
+  $('shPost').onclick = function () {
+    var s = shots[kind]; if (!s) return;
+    if (viaShare()) share(s, function () { toast('使いたいアプリが一覧にないときは、「画像を保存」して添えてください'); }); else pasteToX(s);
   };
+  $('shOther').onclick = function () { if (shots[kind]) share(shots[kind], function () { /* 閉じただけ */ }); };
   $('xOpen').onclick = function () { openX(); }; $('xBack').onclick = function () { show('xguide', false); };
 
   /* ================= 音（合成。木の音・鈴・笙ふうの和音） ================= */

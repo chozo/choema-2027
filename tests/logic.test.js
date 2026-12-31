@@ -96,7 +96,7 @@ test('起動時はタイトル。絵馬はタイトルの位置から書く位�
 test('作品名：見える所はすべて「超 絵馬 2027」で、旧名が残っていない', () => {
   const NAME = '超 絵馬 2027'; assert.equal(html.match(/<title>(.*?)<\/title>/)[1], NAME);
   assert.deepEqual([...html.matchAll(/<h1>(.*?)<\/h1>/g)].map(m => m[1]), [NAME, NAME], 'ヘッダーとタイトル画面');
-  assert.equal(C.WATERMARK, NAME + ' game.chozo.net'); assert.ok(app.includes(`title: '${NAME}'`), 'Web Share の title');
+  assert.equal(C.WATERMARK, NAME + ' game.chozo.net'); assert.ok(C.SHARE_TEXT.includes('#超絵馬2027'), '共有の文');
   assert.ok(C.SHARE_TEXT.endsWith(' #超絵馬2027')); assert.ok(new URL(C.xUrl()).searchParams.get('text').includes('#超絵馬2027'));
   assert.ok(!/マイ[\s・･]*絵馬/.test(html)); // my-ema は内部の識別子（音の設定）だけ
   assert.deepEqual([...html.matchAll(/[\w/.-]*my-?ema[\w/-]*/gi)].map(m => m[0]).sort(), ['my-ema-sound', 'my-ema-sound']);
