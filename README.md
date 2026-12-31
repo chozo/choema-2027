@@ -42,7 +42,7 @@ npm run dev          # 開発サーバー http://127.0.0.1:8080/（PORT・HOST �
 npm test             # ロジックテスト 21 件（ブラウザ不要）
 npm run test:screen  # ビルドして画面テスト（playwright-core、実操作で書く→掛ける→書き出す。画像は screenshots/ へ）
 npm run build        # 公開用ファイルを dist/choema-2027/ に生成
-npm run ogp          # public/ogp.png を作り直す（実際の画面で「大吉」を掛けた場面を撮る）
+npm run ogp          # public/ogp.png を作り直す（実際の画面に筆で「世界平和」と書いて掛けた場面を撮る）
 npm run deploy       # ビルドして Cloudflare Workers へ公開
 ```
 

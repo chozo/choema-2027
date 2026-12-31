@@ -1,5 +1,5 @@
 // OGP 画像（public/ogp.png、1200×630）を作る：npm run ogp
-//  1. index.html を ?debug で開き、絵馬に「大吉」と書いて掛ける
+//  1. index.html を ?debug で開き、アプリの筆で絵馬に「世界平和」と一画ずつ書いて掛ける
 //  2. 願いが空に届いた場面をアプリの書き出し処理で描かせ、題名・遊び方・公開URLを重ねる
 // 絵馬掛けの応援文は毎回変わらないよう、乱数を固定する。OGP_OUT=ファイル で別の場所へ試し撮りできる
 import { statSync } from 'node:fs';
@@ -9,12 +9,23 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('../../tests/pw.js');
 const root = new URL('../../', import.meta.url), W = 1200, H = 630;
 const OUT = process.env.OGP_OUT || fileURLToPath(new URL('public/ogp.png', root));
-const STROKES = [ // 板の座標（幅1000）。大・吉・下線
-  [[170, 420], [270, 408], [400, 396]], [[290, 300], [286, 400], [250, 520], [160, 640]], [[290, 410], [330, 510], [420, 630]],
-  [[580, 350], [700, 342], [830, 334]], [[704, 270], [704, 350], [704, 440]], [[620, 446], [700, 440], [795, 434]],
-  [[630, 520], [634, 580], [642, 650]], [[632, 520], [710, 512], [790, 510], [784, 580], [774, 645]], [[645, 640], [710, 636], [772, 632]],
-  [[140, 750], [380, 765], [620, 742], [860, 755]],
+// 手書きの一画ずつ。1文字を 100×100 の枠で書き、CELLS の [左, 上, 幅, 高さ]（板の幅を1000とする）に置く。少しずつ大きさと高さを変えて手書きらしくする
+const CELLS = [[62, 412, 204, 252], [288, 398, 206, 268], [518, 410, 196, 266], [738, 400, 206, 262]];
+const GLYPHS = [
+  [ // 世
+    [[3, 41], [50, 37], [97, 33]], [[50, 9], [51, 40], [51, 66]], [[76, 10], [76, 40], [74, 65]], [[51, 66], [74, 63]],
+    [[24, 14], [25, 50], [25, 90], [60, 91], [94, 87]],
+  ], [ // 界
+    [[23, 8], [24, 28], [26, 49]], [[23, 8], [50, 6], [78, 4], [77, 25], [74, 46]], [[25, 28], [75, 25]], [[50, 7], [50, 46]], [[26, 48], [74, 45]],
+    [[50, 48], [36, 63], [5, 78]], [[51, 48], [68, 63], [97, 74]], [[38, 66], [37, 82], [23, 98]], [[65, 64], [66, 98]],
+  ], [ // 平
+    [[15, 14], [50, 12], [86, 9]], [[26, 23], [36, 42]], [[75, 20], [64, 41]], [[2, 55], [50, 52], [98, 48]], [[50, 12], [51, 55], [50, 99]],
+  ], [ // 和
+    [[43, 5], [29, 13], [11, 18]], [[2, 36], [28, 33], [53, 29]], [[28, 14], [29, 55], [28, 97]], [[28, 37], [18, 57], [1, 73]], [[30, 40], [41, 50], [51, 61]],
+    [[62, 34], [63, 56], [64, 81]], [[62, 34], [79, 32], [96, 30], [95, 55], [92, 79]], [[64, 78], [92, 75]],
+  ],
 ];
+const STROKES = GLYPHS.flatMap((g, n) => g.map(s => s.map(([x, y]) => [CELLS[n][0] + x / 100 * CELLS[n][2], CELLS[n][1] + y / 100 * CELLS[n][3]])));
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } }), errors = [];
@@ -24,12 +35,12 @@ try {
   const scene = await page.evaluate(strokes => {
     const g = window.__game; g.manual(true); document.getElementById('btnStart').click(); g.step(1);
     let t = 0;
-    strokes.forEach((s, n) => {
-      if (n === strokes.length - 1) document.querySelector('[data-ink=kin]').click();
+    for (const s of strokes) {
       g.touchDown(s[0][0], s[0][1], t);
       for (let i = 1; i < s.length; i++) for (let k = 1; k <= 8; k++) g.touchMove(s[i - 1][0] + (s[i][0] - s[i - 1][0]) * k / 8, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * k / 8, t += 16);
-      g.touchUp(t += 100);
-    });
+      g.touchUp(); t += 100;
+    }
+    if (g.state().ops !== strokes.length) throw new Error('書けなかった線がある');
     g.start(); g.seek(7);
     return g.renderExport('scene').toDataURL('image/png');
   }, STROKES);
