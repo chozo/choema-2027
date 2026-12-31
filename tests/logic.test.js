@@ -9,10 +9,10 @@ const stroke = (pts, type = 'ink') => { const s = C.newStroke(type, 'sumi', 25);
 
 test('単一ファイル：外部読み込み・送信がない', () => {
   assert.doesNotThrow(() => new vm.Script(app));
-  assert.ok(!/<(link|iframe)\b/i.test(html)); assert.ok(!/<script[^>]+src=/i.test(html)); assert.ok(!/@import|@font-face|\burl\(/.test(html));
+  assert.ok(!/<iframe\b/i.test(html)); assert.deepEqual(html.match(/<link\b[^>]*>/gi), ['<link rel="icon" href="./favicon.svg" type="image/svg+xml">'], '同じフォルダの favicon だけ'); assert.ok(!/<script[^>]+src=/i.test(html)); assert.ok(!/@import|@font-face|\burl\(/.test(html));
   assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image\(/.test(html));
   assert.ok(!/<a\s+href=/i.test(html), 'リンクは createElement で作る');
-  assert.deepEqual([...html.matchAll(/https?:\/\/[^'"\s]+/g)].map(m => m[0]).sort(), ['https://game.chozo.net/my-ema/', 'https://x.com/intent/post?text=']);
+  assert.deepEqual([...html.matchAll(/https?:\/\/[^'"\s]+/g)].map(m => m[0]).sort(), ['https://game.chozo.net/choema-2027/', 'https://game.chozo.net/choema-2027/', 'https://game.chozo.net/choema-2027/ogp.png', 'https://x.com/intent/post?text=']);
   assert.ok(!/ctx?\.filter\s*=/.test(html)); assert.ok(!/\/(home|Users)\//.test(html));
 });
 test('端末に保存するのは音の設定だけ', () => assert.deepEqual([...html.matchAll(/localStorage\.setItem\('([^']+)'/g)].map(m => m[1]), ['my-ema-sound']));
@@ -81,7 +81,8 @@ test('光の粒：書いた線から出て上へ昇る。演出後も続く', ()
 test('共有：対応時だけ share、投稿文に願いの中身を含まない', () => {
   assert.equal(C.shareMethod({ share() {}, canShare: () => true }, {}), 'share'); assert.equal(C.shareMethod({ share() {}, canShare: () => false }, {}), 'download');
   assert.equal(C.shareMethod({}, {}), 'download'); assert.equal(C.shareMethod({ share() {}, canShare() { throw 1; } }, {}), 'download');
-  const u = new URL(C.xUrl()); assert.equal(u.hostname, 'x.com'); assert.equal(u.searchParams.get('text'), C.SHARE_TEXT); assert.equal(u.searchParams.get('url'), 'https://game.chozo.net/my-ema/');
+  assert.equal(C.pasteKey('MacIntel'), '⌘ + V'); assert.equal(C.pasteKey('Win32'), 'Ctrl + V'); assert.equal(C.pasteKey(), 'Ctrl + V');
+  const u = new URL(C.xUrl()); assert.equal(u.hostname, 'x.com'); assert.equal(u.searchParams.get('text'), C.SHARE_TEXT); assert.equal(u.searchParams.get('url'), 'https://game.chozo.net/choema-2027/');
   assert.equal(C.fileName('scene', new Date(2027, 0, 2, 3, 4)), 'cho-ema-2027-scene-20270102-0304.png');
 });
 test('起動時はタイトル。絵馬はタイトルの位置から書く位置へ、ちょうど重なって移る', () => {
@@ -97,8 +98,8 @@ test('作品名：見える所はすべて「超 絵馬 2027」で、旧名が�
   assert.deepEqual([...html.matchAll(/<h1>(.*?)<\/h1>/g)].map(m => m[1]), [NAME, NAME], 'ヘッダーとタイトル画面');
   assert.equal(C.WATERMARK, NAME + ' game.chozo.net'); assert.ok(app.includes(`title: '${NAME}'`), 'Web Share の title');
   assert.ok(C.SHARE_TEXT.endsWith(' #超絵馬2027')); assert.ok(new URL(C.xUrl()).searchParams.get('text').includes('#超絵馬2027'));
-  assert.ok(!/マイ[\s・･]*絵馬/.test(html)); // my-ema は内部の識別子（URL と音の設定）だけ
-  assert.deepEqual([...html.matchAll(/[\w/.-]*my-?ema[\w/-]*/gi)].map(m => m[0]).sort(), ['//game.chozo.net/my-ema/', 'my-ema-sound', 'my-ema-sound']);
+  assert.ok(!/マイ[\s・･]*絵馬/.test(html)); // my-ema は内部の識別子（音の設定）だけ
+  assert.deepEqual([...html.matchAll(/[\w/.-]*my-?ema[\w/-]*/gi)].map(m => m[0]).sort(), ['my-ema-sound', 'my-ema-sound']);
 });
 
 /* ---- 拡大 ---- */
@@ -131,4 +132,21 @@ test('拡大：どの倍率でも板の全範囲に届き、窓から外れな�
 test('拡大：窓の外へ出た線は、縁で止まる', () => {
   const v = C.clampView({ z: 2, x: 270, y: 0 }); assert.ok(!C.inPort(v, [270, 100]) && !C.inPort(v, [270, 700]) && !C.inPort(v, [-5, 300]) && C.inPort(v, [270, 300])); assert.ok(C.inPort(C.HOME, [270, 100]), '100% では制限しない');
   assert.equal([...C.edgePoint([270, 600], [290, 666])].map(Math.round).join(), '280,633'); assert.equal([...C.edgePoint([500, 300], [580, 300])].join(), '540,300');
+});
+test('横長の画面：絵馬がパネルに隠れず、縦画面より大きい。縦に戻すと元の値', () => {
+  const keep = JSON.stringify([C.WRITE, C.TITLE, C.PORT, C.HOME]);
+  for (const [w, h] of [[900, 720], [960, 760], [1280, 720], [1692, 951], [1920, 1080], [2560, 1080], [844, 390]]) {
+    const S = C.setLayout(w, h), u = Math.min(w / S.w, h / S.h), s = C.WRITE.w / 1000; assert.ok(S.wide, w + 'x' + h);
+    assert.ok(C.WRITE.w * u > 500 * Math.min(w / 540, h / 960) * 1.15, `${w}x${h} の板の幅`);
+    assert.ok(C.WRITE.x - 526 * s >= 0 && C.WRITE.x + 526 * s <= C.PORT.x1); assert.ok(C.WRITE.y - 158 * s >= 0 && C.WRITE.y + 875 * s <= 720);
+    const T = C.TITLE, t = T.w / 1000; assert.ok(T.x - 526 * t >= 0 && T.x + 526 * t <= C.PORT.x1 + 1, 'タイトルの絵馬');
+    const cam = C.hangCam(); assert.ok((0 - cam.x) / cam.z >= -C.EXTRA && (S.w - cam.x) / cam.z <= C.W + C.EXTRA, '景色が画面の端まである');
+    const tc = C.titleCam(); assert.ok(-tc.x / tc.z >= -C.EXTRA && (S.w - tc.x) / tc.z <= C.W + C.EXTRA && -tc.y / tc.z >= 0 && (720 - tc.y) / tc.z <= C.H, 'タイトルの景色');
+    for (const z of [1.5, 2, 3]) for (const [bx, by] of C.OUTER) { // 拡大しても、板のどの角も窓の中へ寄せられる
+      const k = s * z, v = C.clampView({ z, x: (C.PORT.x0 + C.PORT.x1) / 2 - (bx - 500) * k, y: 360 - by * k }), px = v.x + (bx - 500) * k, py = v.y + by * k;
+      assert.ok(px >= C.PORT.x0 && px <= C.PORT.x1 && py >= C.PORT.y0 && py <= C.PORT.y1, `${w}x${h} ${z}倍 ${bx},${by}`);
+    }
+  }
+  for (const [w, h] of [[390, 844], [360, 640], [768, 1024], [1000, 1000]]) assert.ok(!C.setLayout(w, h).wide);
+  assert.equal(JSON.stringify([C.WRITE, C.TITLE, C.PORT, C.HOME]), keep);
 });

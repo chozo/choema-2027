@@ -1,13 +1,21 @@
 {
-  "name": "my-ema",
+  "name": "choema-2027",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=22" },
-  "scripts": {
-    "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "test": "node --test tests/*.test.js",
-    "test:screen": "node tests/screens.js"
+  "engines": {
+    "node": ">=22"
   },
-  "devDependencies": { "playwright-core": "1.65.1" }
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "build": "node tools/build-dist.mjs",
+    "test:screen": "npm run build && node tests/screens.js",
+    "ogp": "node tools/ogp/make-ogp.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1",
+    "wrangler": "^4.177.0"
+  }
 }

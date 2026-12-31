@@ -1,7 +1,8 @@
 // 画面テスト：タイトルから入り、本物のマウス／タッチ操作で書く → 掛ける → 書き出す。画像は screenshots/ へ
+// 公開用の dist/choema-2027/ を開く（npm run test:screen が先にビルドする）
 'use strict';
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url'), { chromium } = require('./pw');
-const root = path.join(__dirname, '..'), OUT = path.join(root, 'screenshots'), URL0 = pathToFileURL(path.join(root, 'index.html')).href;
+const root = path.join(__dirname, '..'), OUT = path.join(root, 'screenshots'), URL0 = pathToFileURL(path.join(root, 'dist/choema-2027/index.html')).href;
 fs.mkdirSync(OUT, { recursive: true });
 const NAME = '超 絵馬 2027', CSS = '*{transition:none!important}';
 let ng = 0; const check = (n, ok, x = '') => { if (!ok) ng++; console.log((ok ? '  ok  ' : '  NG  ') + n + (x !== '' ? '  (' + x + ')' : '')); };
@@ -11,7 +12,9 @@ const KICHI = [seg([580, 350], [700, 342], [830, 334]), seg([704, 270], [704, 35
 const HEART = [Array.from({ length: 30 }, (_, i) => { const a = i / 29 * Math.PI * 2; return [500 + 52 * Math.pow(Math.sin(a), 3), 735 - 3.3 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; })];
 
 const snap = (n, p) => p.screenshot({ path: path.join(OUT, n + '.png') });
-const atOn = async (x, y, p) => { const b = await p.locator('#cv').boundingBox(), k = b.width / 540; return [b.x + (270 + (x - 500) * .5) * k, b.y + (168 + y * .5) * k]; };
+const near = (a, b, e) => Math.abs(a - b) <= e;
+const opened = (p, sel) => p.evaluate(sel => { let h = ''; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { h = this.href + ' ' + this.target; }; document.querySelector(sel).click(); HTMLAnchorElement.prototype.click = o; return h; }, sel), isX = h => h.startsWith('https://x.com/intent/post?text=') && h.endsWith('_blank');
+const atOn = async (x, y, p) => { const b = await p.locator('#cv').boundingBox(), h = await p.evaluate(() => window.__game.home()), k = b.width / h.sw; return [b.x + (h.x + (x - 500) * h.w / 1000) * k, b.y + (h.y + y * h.w / 1000) * k]; };
 const dragOn = async (pts, p, steps = 7) => { const q = []; for (const a of pts) q.push(await atOn(a[0], a[1], p)); await p.mouse.move(...q[0]); await p.mouse.down(); for (let i = 1; i < q.length; i++) await p.mouse.move(...q[i], { steps }); await p.mouse.up(); };
 (async () => {
   const br = await chromium.launch(), only = process.argv[2]; // 例: node tests/screens.js export
@@ -86,7 +89,7 @@ const dragOn = async (pts, p, steps = 7) => { const q = []; for (const a of pts)
   const on = async (x, y) => { const v = await view(); return px(v.x + (x - 500) * .5 * v.z, v.y + y * .5 * v.z); }; // 板の点 → いま映っている位置
   const line = async pts => { const q = []; for (const a of pts) q.push(await on(...a)); await page.mouse.move(...q[0]); await page.mouse.down(); for (const a of q.slice(1)) await page.mouse.move(...a, { steps: 12 }); await page.mouse.up(); };
   const swipe = async (a, b) => { await page.mouse.move(...px(...a)); await page.mouse.down(); await page.mouse.move(...px(...b), { steps: 6 }); await page.mouse.up(); };
-  const rate = () => page.textContent('#rate'), near = (a, b, e) => Math.abs(a - b) <= e;
+  const rate = () => page.textContent('#rate');
   const cdp = await ctx.newCDPSession(page), T = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map((q, i) => ({ x: px(...q)[0], y: px(...q)[1], id: q[2] ?? i + 1 })) });
   // 画面・書き出し画像の明るさ。pose = その絵の中での板の位置。線の上と、線から外れた所を比べる
   const dark = (pose, exp) => page.evaluate(([P, exp, on, off]) => {
@@ -179,7 +182,7 @@ const dragOn = async (pts, p, steps = 7) => { const q = []; for (const a of pts)
   }
   const [d2] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); document.querySelector('#shShare').click(); })]); check('共有に対応しない環境では保存になる', !!d2);
   const sh = await page.evaluate(async () => { let got; Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); Object.defineProperty(navigator, 'share', { value: async d => { got = d; }, configurable: true }); document.querySelector('#shShare').click(); return { type: got.files[0].type, size: got.files[0].size, text: got.text, title: got.title }; }); check('対応環境では PNG を渡して共有を呼ぶ（模擬）', sh.type === 'image/png' && sh.size > 1e5, sh.text); check('共有の題と文が新しい作品名', sh.title === NAME && sh.text.includes('#超絵馬2027'), sh.title);
-  const link = await page.evaluate(() => { let h; const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { h = this.href + ' ' + this.target; }; document.querySelector('#shX').click(); HTMLAnchorElement.prototype.click = o; return h; }); check('X投稿リンク', link.startsWith('https://x.com/intent/post?text=') && link.endsWith('_blank'));
+  check('X投稿リンク（スマホ）', isX(await opened(page, '#shX')) && !await page.locator('#xguide').isVisible());
   await page.click('#shClose'); await close();
   };
   const size = async ([w, h, name]) => {
@@ -193,9 +196,32 @@ const dragOn = async (pts, p, steps = 7) => { const q = []; for (const a of pts)
     else { await p.evaluate(() => { window.__game.manual(true); window.__game.start(); window.__game.seek(20); }); }
     await snap('16_after_' + name, p); await c2.close();
   }
+  // 横長の画面（PC）：大きく出る・拡大中も正しい場所に書ける・文字を置ける・途中で窓の形を変えても失われない
+  const wide = async () => {
+    const c4 = await br.newContext({ viewport: { width: 1440, height: 810 } }), p = await c4.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
+    await p.goto(URL0 + '?debug'); await p.addStyleTag({ content: CSS }); await p.evaluate(() => window.__game.manual(true));
+    const st = () => p.evaluate(() => window.__game.state()), step = () => p.evaluate(() => window.__game.step(0)), box = () => p.locator('#stage').boundingBox();
+    let b = await box(); check('横長では画面いっぱいに出る', near(b.width, 1440, 1) && near(b.height, 810, 1), Math.round(b.width) + '×' + Math.round(b.height)); await snap('30_wide_title', p);
+    await p.click('#btnStart'); await p.evaluate(() => window.__game.step(1)); for (const s of [...DAI, ...KICHI]) await dragOn(s, p, 3); await step(); await snap('31_wide_write', p);
+    const s0 = await st(), q = s0.ops_[0].pts; check('横長：書いた線が板の座標で正しい', s0.ops === 9 && near(q[0][0], 170, 2) && near(q[0][1], 420, 2) && near(q[q.length - 1][0], 400, 2), q[0].slice(0, 2).map(Math.round).join());
+    await p.click('#btnIn'); await p.click('#btnIn'); const v = (await st()).view, h = await p.evaluate(() => window.__game.home()), k = 1440 / h.sw, m = h.w / 1000 * v.z, to = (x, y) => [(v.x + (x - 500) * m) * k, (v.y + y * m) * k];
+    await p.mouse.move(...to(450, 500)); await p.mouse.down(); await p.mouse.move(...to(550, 500), { steps: 5 }); await p.mouse.move(...to(1400, 500), { steps: 10 }); await p.mouse.up(); await step(); await snap('32_wide_zoom', p);
+    const l = (await st()).ops_[9].pts, edge = 500 + (h.sw - 420 - v.x) / m; check('横長：200%でも正しい場所に書け、パネルの下へは伸びない', near(l[0][0], 450, 2) && near(l[0][1], 500, 2) && l[l.length - 1][0] <= edge + 1, Math.round(l[l.length - 1][0]) + ' / ' + Math.round(edge));
+    await p.click('#btnType'); await p.fill('#typed', '家内安全'); await snap('33_wide_type', p); await p.click('#tyOk'); await step(); await snap('34_wide_place', p); check('横長：文字を置く', !!(await st()).placing && await p.locator('#plOk').isVisible()); await p.click('#plOk');
+    const n = (await st()).ops; await p.setViewportSize({ width: 390, height: 844 }); await p.waitForFunction(() => !window.__game.home().wide); await step(); await snap('35_wide_to_tall', p); check('書いている途中で縦長にしても残る', (await st()).ops === n && (await st()).view.z === 1);
+    await p.setViewportSize({ width: 1440, height: 810 }); await p.waitForFunction(() => window.__game.home().wide); await p.click('#btnHang'); await p.evaluate(() => window.__game.seek(7)); await snap('36_wide_peak', p); await p.evaluate(() => window.__game.seek(12)); await snap('37_wide_after', p);
+    await p.click('#btnShare'); await p.waitForFunction(() => document.querySelector('#shot').naturalWidth > 0); check('横長でも書き出しは 1080×1920', await p.evaluate(() => { const i = document.querySelector('#shot'); return i.naturalWidth === 1080 && i.naturalHeight === 1920; })); await snap('38_wide_sheet', p);
+    // Xに投稿（PC）：画像をコピー → 案内 → 投稿画面。コピーできなければ保存する
+    await c4.grantPermissions(['clipboard-read', 'clipboard-write']); await p.bringToFront(); await p.click('#pkScene'); await p.click('#shX'); await p.waitForSelector('#xguide:not(.gone)'); await snap('39_x_guide', p);
+    const clip = await p.evaluate(async () => { const it = (await navigator.clipboard.read())[0]; if (!it.types.includes('image/png')) return null; const b = await createImageBitmap(await it.getType('image/png')); return b.width + 'x' + b.height; });
+    check('Xに投稿：画像がクリップボードに入る', clip === '1080x1920', clip); check('Xに投稿：貼り付けの案内が出る', /コピーしました/.test(await p.innerText('#xState')) && /V を押すと/.test(await p.innerText('#xHow')), await p.innerText('#xHow')); check('X投稿リンク', isX(await opened(p, '#xOpen'))); await p.click('#xBack');
+    const [d3] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => { navigator.clipboard.write = () => Promise.reject(new Error('x')); document.querySelector('#shX').click(); })]); await p.waitForSelector('#xguide:not(.gone)'); check('Xに投稿：コピーできなければ保存して案内する', /保存しました/.test(await p.innerText('#xState')) && (await p.innerText('#xHow')).includes(d3.suggestedFilename())); await p.click('#xBack');
+    const out = await p.evaluate(() => [...document.querySelectorAll('#sheet button,#sheet img')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).length); check('横長：画像シートが切れない', out === 0);
+    check('横長：エラーなし', !errs.length, errs.join()); await c4.close();
+  };
   // 互いに独立なので同時に進める（メモリの少ない環境でも動くよう3本まで）
   const timed = (n, f) => async () => { if (only && only !== n) return; const t = Date.now(); await f(); console.log('  -- ' + n + ' ' + ((Date.now() - t) / 1000).toFixed(1) + '秒'); };
-  const lanes = [[timed('title', title), timed('write', write), timed('small', () => size([360, 640, 'small']))], [timed('hang', hang), timed('zoom', zoom)], [timed('pc', () => size([1280, 800, 'pc'])), timed('export', exporting)]];
+  const lanes = [[timed('title', title), timed('write', write), timed('small', () => size([360, 640, 'small']))], [timed('hang', hang), timed('zoom', zoom)], [timed('pc', () => size([1280, 800, 'pc'])), timed('export', exporting), timed('wide', wide)]];
   await Promise.all(lanes.map(async l => { for (const f of l) await f(); }));
   await br.close(); console.log(ng ? `\nNG ${ng} 件` : '\nすべて合格'); process.exit(ng ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

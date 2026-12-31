@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 超 絵馬 2027: 夜空に光る絵馬。朱の紐と、願いの星 -->
+  <rect width="64" height="64" rx="14" fill="#1d1a52"/>
+  <circle cx="32" cy="36" r="27" fill="#f0c765" opacity=".35"/>
+  <path d="M32 20L24 8Q32 1 40 8z" fill="none" stroke="#e2452c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 15L57 27V56H7V27z" fill="#f6dba8"/>
+  <path d="M5 28L32 15 59 28" fill="none" stroke="#a3581f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 26l4 8.500 9.500 1.200-7 6.500 1.800 9.300-8.300-4.600-8.300 4.600 1.800-9.300-7-6.500 9.500-1.200z" fill="#c5341f"/>
+</svg>

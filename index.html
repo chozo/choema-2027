@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#12143a">
 <title>超 絵馬 2027</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta name="description" content="絵馬に願いごとを書いて神社に掛けると、書いたものが光になって天へ昇るミニWebサービス。文字でも絵でも、指ひとつで。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="超 絵馬 2027">
+<meta property="og:title" content="超 絵馬 2027">
+<meta property="og:description" content="絵馬に願いごとを書いて神社に掛けると、書いたものが光になって天へ昇るミニWebサービス。文字でも絵でも、指ひとつで。">
+<meta property="og:url" content="https://game.chozo.net/choema-2027/">
+<meta property="og:image" content="https://game.chozo.net/choema-2027/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「超 絵馬 2027」。夕暮れの神社の絵馬掛けで、絵馬に書いた「大吉」の文字が金色に光って空へ昇っている。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --u: 1px; --washi: #f5ecd9; --sumi: #2a211b; --shu: #c5341f; --kin: #f0c765; --ai: #12143a;
     --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
@@ -103,6 +116,12 @@
   #typer .row { width: 100%; }
   #typer .act { color: #fff6e0; border-color: rgba(255,235,190,.45); height: calc(var(--u)*66); }
   #typer .go { height: calc(var(--u)*66); font-size: calc(var(--u)*22); }
+  #xguide { justify-content: center; background: rgba(8,9,28,.97); text-align: center; padding: 0 max(calc(var(--u)*30), calc(50% - var(--u)*260)); }
+  #xThumb { height: calc(var(--u)*270); border-radius: calc(var(--u)*8); }
+  #xguide h2 { margin: calc(var(--u)*8) 0 0; font: 600 calc(var(--u)*30)/1.4 var(--mincho); color: #ffe3a0; }
+  #xguide p { margin: 0 0 calc(var(--u)*10); font-size: calc(var(--u)*21); line-height: 1.7; }
+  #xguide kbd { font: inherit; font-weight: 700; padding: 0 calc(var(--u)*10); border-radius: calc(var(--u)*7); background: var(--washi); color: var(--sumi); }
+  #xguide .act { width: 100%; background: none; color: #fff6e0; border-color: rgba(255,235,190,.45); }
   #placer { position: absolute; left: 0; right: 0; bottom: 0; background: var(--washi); color: var(--sumi); border-top: calc(var(--u)*5) solid var(--shu);
     padding: calc(var(--u)*24) calc(var(--u)*16) calc(var(--u)*24); display: grid; gap: calc(var(--u)*16); z-index: 3; }
   #placer p { margin: 0; text-align: center; font-size: calc(var(--u)*20); font-weight: 600; }
@@ -111,6 +130,34 @@
     padding: calc(var(--u)*12) calc(var(--u)*20); border-radius: calc(var(--u)*12); font-size: calc(var(--u)*18); width: max-content; max-width: 88%; text-align: center; opacity: 0; transition: opacity .25s; }
   #toast.show { opacity: 1; }
   #zoom:not(.gone) ~ #toast { top: calc(var(--u)*160); } /* 倍率の表示を隠さない */
+
+  /* ---- 横長の画面（PC）---- 高さ 720 の座標。左に絵馬、右に幅 420 のパネル（EmaCore の PANEL と同じ） */
+  .wide #title h1 { left: auto; right: calc(var(--u)*20); width: calc(var(--u)*420); top: calc(var(--u)*92); font-size: calc(var(--u)*108); line-height: 1.14; white-space: normal; }
+  .wide #title p { left: auto; right: calc(var(--u)*20); width: calc(var(--u)*420); top: calc(var(--u)*376); font-size: calc(var(--u)*28); }
+  .wide #btnStart { left: auto; right: calc(var(--u)*40); width: calc(var(--u)*380); top: calc(var(--u)*500); }
+  .wide #tools, .wide #placer { left: auto; top: 0; bottom: 0; width: calc(var(--u)*420); border-top: 0; border-left: calc(var(--u)*5) solid var(--shu); padding: calc(var(--u)*168) calc(var(--u)*18) calc(var(--u)*24); }
+  .wide #tools { align-content: space-between; }
+  .wide #placer { align-content: center; gap: calc(var(--u)*24); }
+  .title.wide #tools, .hang.wide #tools { transform: translateX(105%); }
+  .wide .ink { height: calc(var(--u)*92); } .wide .ink i { width: calc(var(--u)*44); height: calc(var(--u)*44); }
+  .wide .nib { height: calc(var(--u)*78); } .wide #tools .act { height: calc(var(--u)*70); } .wide #btnHang { height: calc(var(--u)*104); font-size: calc(var(--u)*36); }
+  .wide #head { left: auto; right: 0; width: calc(var(--u)*415); top: calc(var(--u)*16); padding: 0 calc(var(--u)*80) 0 calc(var(--u)*20); text-align: left; z-index: 4; }
+  .wide #head h1 { color: var(--sumi); text-indent: 0; letter-spacing: .06em; white-space: nowrap; } .wide #head p { color: #5d4c3d; font-size: calc(var(--u)*17); white-space: nowrap; }
+  .wide.opening #head { opacity: 0; transition: none; }
+  .wide #zoom { left: auto; right: calc(var(--u)*18); width: calc(var(--u)*379); top: calc(var(--u)*92); z-index: 4; }
+  .wide #zoom button, .wide #zoom .step { background: #34304f; height: calc(var(--u)*56); } .wide #zoom .step button { width: calc(var(--u)*56); }
+  .wide #zoom output { width: calc(var(--u)*68); } .wide #zoom #btnMove { width: calc(var(--u)*78); } .wide #zoom #btnWhole { width: calc(var(--u)*106); }
+  .wide #zoom #btnMove[aria-pressed="true"] { background: var(--shu); color: #fff; }
+  .wide:not(.title):not(.hang) #btnSound { background: #34304f; }
+  .wide #after { left: auto; right: calc(var(--u)*8); bottom: calc(var(--u)*8); width: calc(var(--u)*356); background: none; }
+  .wide #done { top: calc(var(--u)*140); }
+  .wide #toast { left: calc((100% - var(--u)*420)/2); max-width: 50%; } .wide #zoom:not(.gone) ~ #toast { top: calc(var(--u)*24); }
+  .wide.hang #toast { left: 50%; }
+  .wide #sheet { display: grid; grid-template-columns: auto calc(var(--u)*420); grid-template-rows: 1fr auto auto auto auto 1fr; justify-content: center; align-items: center; column-gap: calc(var(--u)*44); }
+  .wide #sheet.gone { display: none; }
+  .wide #shot { grid-column: 1; grid-row: 1 / -1; height: calc(var(--u)*680); width: calc(var(--u)*382.5); }
+  .wide #sheet > :not(#shot) { grid-column: 2; } .wide #sheet .pick { grid-row: 2; } .wide #sheet > .go { grid-row: 3; } .wide #sheet > .row:not(.pick) { grid-row: 4; } .wide #sheet small { grid-row: 5; }
+  .wide #typer { justify-content: center; padding: 0 calc(50% - var(--u)*300); }
 </style>
 </head>
 <body>
@@ -176,7 +223,15 @@
     <img id="shot" alt="書き出した絵馬の画像">
     <button class="go" id="shShare">共有する</button>
     <div class="row"><button class="act" id="shSave">画像を保存</button><button class="act" id="shX">Xに投稿</button><button class="act" id="shClose">とじる</button></div>
-    <small>Xに投稿するときは、先に画像を保存して添えてください</small>
+    <small id="xNote">Xに投稿するときは、先に画像を保存して添えてください</small>
+  </section>
+
+  <section id="xguide" class="modal gone" role="dialog" aria-label="Xに投稿する">
+    <img id="xThumb" alt="投稿に付ける絵馬の画像">
+    <h2 id="xState" role="status"></h2>
+    <p id="xHow"></p>
+    <button class="go" id="xOpen">Xの投稿画面を開く</button>
+    <button class="act" id="xBack">もどる</button>
   </section>
   <div id="toast" role="status"></div>
 </main>
@@ -279,6 +334,21 @@ var EmaCore = (function () {
   /* ---- 拡大 ---- 変えるのは「板をどこに、何倍で映すか」（z 倍率、x・y は板の頂点の画面位置）だけ。書いた線は板の座標のまま */
   var ZOOMS = [1, 1.5, 2, 3], PORT = { x0: 0, y0: 152, x1: W, y1: 633 }; // PORT = 拡大中に板が見える窓（上の帯と道具のあいだ）
   var HOME = { z: 1, x: WRITE.x, y: WRITE.y };
+  // 横長の画面（PC）：高さ 720 の座標にし、左に絵馬、右に道具のパネルを置く。それ以外は 540×960 の縦画面
+  var PANEL = 420, STAGE = { wide: false, w: W, h: H }, EXTRA = 590; // EXTRA = 横長のとき、景色を左右に描き足す幅
+  function setLayout(vw, vh) { // WRITE・TITLE・PORT・HOME は参照を保ったまま中身を書き換える
+    var wide = vw >= vh * 1.25, w = wide ? clamp(720 * vw / vh, 900, 1512) : W, area = w - PANEL;
+    var bw = wide ? Math.min(660, area - 44) : 500, set = function (o, q) { Object.keys(q).forEach(function (k) { o[k] = q[k]; }); };
+    set(STAGE, { wide: wide, w: w, h: wide ? 720 : H });
+    set(WRITE, wide ? { x: area / 2, y: (720 - 1.01 * bw) / 2 + 0.15 * bw, w: bw } : { x: 270, y: 168, w: 500 });
+    set(PORT, wide ? { x0: 0, y0: 0, x1: area, y1: 720 } : { x0: 0, y0: 152, x1: W, y1: 633 });
+    set(HOME, { z: 1, x: WRITE.x, y: WRITE.y });
+    var cam = titleCam(); set(TITLE, { x: 270 * cam.z + cam.x, y: 300 * cam.z + cam.y, w: 400 * cam.z });
+    return STAGE;
+  }
+  // 絵馬掛けの景色（540×960 の座標）を画面のどこに何倍で映すか
+  function titleCam() { var z = Math.min(1.15, (STAGE.w - PANEL - 40) / 416); return STAGE.wide ? { z: z, x: (STAGE.w - PANEL) / 2 - 270 * z, y: 344 - 471 * z } : { z: 1, x: 0, y: 0 }; }
+  function hangCam() { return STAGE.wide ? { z: 720 / 810, x: STAGE.w / 2 - 270 * 720 / 810, y: 0 } : { z: 1, x: 0, y: 0 }; }
   function clampView(v) { // 板が窓から離れすぎない範囲に収める。m は、板の端を窓の端から少し離せる余白
     var z = clamp(v.z, 1, ZOOMS[ZOOMS.length - 1]), s = WRITE.w / 1000 * z, m = 44 * clamp((z - 1) / 0.5, 0, 1);
     var fit = function (lo, hi, n) { return lo > hi ? (lo + hi) / 2 : clamp(n, lo, hi); };
@@ -348,6 +418,12 @@ var EmaCore = (function () {
     { x: 150, y: 470, w: 138 }, { x: 392, y: 470, w: 138 }, { x: 176, y: 690, w: 138 }, { x: 364, y: 692, w: 138 }, { x: 4, y: 688, w: 138 }, { x: 536, y: 690, w: 138 }
   ];
   var RAILS = [240, 414, 646, 822];
+  var FARWISH = [[[4, 5, 9, 6], [3, 8, 11, 0], [7, 2, 1, 4]], [[6, 10, 7, 9], [2, 0, 4, 1], [8, 9, 5, 3]]]; // WISHES の番号。近くに同じ願いが並ばないように
+  var FAR = [], FARBACK = []; // 横長のときだけ見える、左右の絵馬
+  [1, 2, 3].forEach(function (n) {
+    [262, 437, 669, 845].forEach(function (y, i) { FAR.push({ x: 80 - 190 * n, y: y, w: 150, wish: FARWISH[0][n - 1][i] }, { x: 460 + 190 * n, y: y, w: 150, wish: FARWISH[1][n - 1][i] }); });
+    [278, 456, 690].forEach(function (y) { FARBACK.push({ x: 2 - 188 * n, y: y, w: 138 }, { x: 538 + 188 * n, y: y, w: 138 }); });
+  });
 
   /* ---- 演出の時間割（秒。0 = 掛けるボタンを押した時） ---- */
   var TL = { land: 1.0, glow0: 0.9, glow1: 2.3, rise0: 2.5, sky: 6.3, fade0: 7.5, fade1: 9.6, end: 9.8, peak: 7.0 };
@@ -387,17 +463,18 @@ var EmaCore = (function () {
   function swing(t, i, calm) { return calm ? 0 : (Math.sin(t * (0.9 + (i % 5) * 0.09) + i * 1.9) * 0.6 + Math.sin(t * 0.37 + i * 0.5) * 0.4) * 0.028; }
 
   /* ---- 共有 ---- */
-  var SITE = 'https://game.chozo.net/my-ema/', WATERMARK = '超 絵馬 2027 game.chozo.net';
+  var SITE = 'https://game.chozo.net/choema-2027/', WATERMARK = '超 絵馬 2027 game.chozo.net';
   var SHARE_TEXT = '絵馬に願いごとを書いて、神社に掛けました。 #超絵馬2027'; // 書いた願いの中身は入れない
   function shareMethod(nav, file) { try { return file && nav.share && nav.canShare && nav.canShare({ files: [file] }) ? 'share' : 'download'; } catch (e) { return 'download'; } }
   function xUrl() { return 'https://x.com/intent/post?text=' + encodeURIComponent(SHARE_TEXT) + '&url=' + encodeURIComponent(SITE); }
+  function pasteKey(platform) { return /mac|iphone|ipad/i.test(platform || '') ? '⌘ + V' : 'Ctrl + V'; }
   function fileName(kind, d) { var z = function (n) { return (n < 10 ? '0' : '') + n; }; return 'cho-ema-2027-' + kind + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.png'; }
 
   return { W: W, H: H, BOARD: BOARD, OUTER: OUTER, INNER: INNER, HOOK: HOOK, INKS: INKS, NIBS: NIBS, ERASER: ERASERS, clamp: clamp, lerp: lerp, smooth: smooth, rng: rng, inside: inside,
     newStroke: newStroke, addPoint: addPoint, finishStroke: finishStroke, touchesBoard: touchesBoard, visibleOps: visibleOps, hasInk: hasInk, columnsOf: columnsOf, textOp: textOp,
-    USER: USER, WRITE: WRITE, TITLE: TITLE, OPEN: OPEN, openAt: openAt, ZOOMS: ZOOMS, PORT: PORT, HOME: HOME, clampView: clampView, zoomView: zoomView, nextZoom: nextZoom, toBoard: toBoard, pinchStart: pinchStart, pinchMove: pinchMove, inPort: inPort, edgePoint: edgePoint, SIDES: SIDES, WORD_VEC: WORD_VEC, CHEERS: CHEERS, pickCheers: pickCheers, WISHES: WISHES, OTHERS: OTHERS, BACK: BACK, RAILS: RAILS,
+    STAGE: STAGE, EXTRA: EXTRA, setLayout: setLayout, titleCam: titleCam, hangCam: hangCam, FAR: FAR, FARBACK: FARBACK, USER: USER, WRITE: WRITE, TITLE: TITLE, OPEN: OPEN, openAt: openAt, ZOOMS: ZOOMS, PORT: PORT, HOME: HOME, clampView: clampView, zoomView: zoomView, nextZoom: nextZoom, toBoard: toBoard, pinchStart: pinchStart, pinchMove: pinchMove, inPort: inPort, edgePoint: edgePoint, SIDES: SIDES, WORD_VEC: WORD_VEC, CHEERS: CHEERS, pickCheers: pickCheers, WISHES: WISHES, OTHERS: OTHERS, BACK: BACK, RAILS: RAILS,
     TL: TL, glowAt: glowAt, beamAt: beamAt, wishAt: wishAt, makeParticles: makeParticles, particleAt: particleAt, swing: swing,
-    WATERMARK: WATERMARK, SHARE_TEXT: SHARE_TEXT, shareMethod: shareMethod, xUrl: xUrl, fileName: fileName };
+    WATERMARK: WATERMARK, SHARE_TEXT: SHARE_TEXT, shareMethod: shareMethod, xUrl: xUrl, pasteKey: pasteKey, fileName: fileName };
 })();
 </script>
 
@@ -521,7 +598,9 @@ var EmaCore = (function () {
   }
   var CORDS = [['#b92a1a', '#ea7a5c'], ['#d8cdb8', '#a89a80'], ['#b92a1a', '#f0c9b6'], ['#7a4a9c', '#b48acb'], ['#c98a1c', '#f2cf74']];
   var INKSET = ['#221b17', '#221b17', '#1f2f66', '#221b17', '#5a1a12'];
-  var otherSprites = C.OTHERS.map(function (o, i) { return emaSprite(0.32, texOther[i % 4], writeWish(C.WISHES[i], i + 1, INKSET[i % 5]), CORDS[(i * 2 + 1) % 5]); });
+  var otherSprites = C.OTHERS.map(function (o, i) { return wishSprite(i); });
+  function wishSprite(i) { return emaSprite(0.32, texOther[i % 4], writeWish(C.WISHES[i], i + 1, INKSET[i % 5]), CORDS[(i * 2 + 1) % 5]); }
+  function farSprite(i) { return otherSprites[i] || (otherSprites[i] = wishSprite(i)); }
   var cheerSprites = {};
   function makeCheers() {
     app.cheers = C.pickCheers(function () { return Math.random(); });
@@ -529,48 +608,51 @@ var EmaCore = (function () {
   }
 
   /* ---- 夜明け前の境内と絵馬掛け（1枚に焼いておく） ---- */
-  var sceneBg = (function () {
-    var cv0 = canvas(W * 2, H * 2), c = cv0.getContext('2d'), r = C.rng(12), i, j, g; c.scale(2, 2);
+  // M = 左右に描き足す幅（横長の画面用。0 なら 540×960 ちょうど）
+  function makeScene(M) {
+    var L = -M, R = W + M, cv0 = canvas((R - L) * 2, H * 2), c = cv0.getContext('2d'), r = C.rng(12), i, j, g, x; c.scale(2, 2); c.translate(M, 0);
     g = c.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, '#131a4d'); g.addColorStop(0.3, '#3b3270'); g.addColorStop(0.55, '#8c5278'); g.addColorStop(0.8, '#e08c64'); g.addColorStop(1, '#f7c98a');
-    c.fillStyle = g; c.fillRect(0, 0, W, H);
-    for (i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,248,226,' + (0.25 + r() * 0.5) + ')'; c.beginPath(); c.arc(r() * W, r() * 90, 0.4 + r() * 0.9, 0, TAU); c.fill(); }
+    c.fillStyle = g; c.fillRect(L, 0, R - L, H);
+    for (i = 0; i < 40 * (R - L) / W; i++) { c.fillStyle = 'rgba(255,248,226,' + (0.25 + r() * 0.5) + ')'; c.beginPath(); c.arc(L + r() * (R - L), r() * 90, 0.4 + r() * 0.9, 0, TAU); c.fill(); }
     var clouds = pixels(270, 110, function (u, v, o) {
       var n = noise(u * 5, v * 7) * 0.5 + noise(u * 11 + 3, v * 17) * 0.3 + noise(u * 24, v * 34 + 9) * 0.2;
       var a = C.smooth(0.5, 0.78, n) * C.smooth(0, 0.35, v) * (1 - C.smooth(0.8, 1, v)), near = 1 - Math.min(1, Math.abs(u - 0.5) * 1.7);
       o[0] = 214 + near * 41; o[1] = 140 + near * 80; o[2] = 140 + near * 20; o[3] = a * 150;
     });
-    c.drawImage(clouds, 0, 0, W, 215);
+    c.drawImage(clouds, L, 0, R - L, 215);
     // 杉木立
-    for (j = 0; j < 2; j++) for (i = 0; i < 9; i++) {
-      var side = i % 2 ? 1 : -1, off = (i >> 1) * 26 + (j ? 0 : 14), x = side < 0 ? off - 8 : W - off + 8, top = 26 + off * 0.72 + r() * 24 - (j ? 0 : 12), hw = 17 + r() * 9;
+    for (j = 0; j < 2; j++) for (i = 0; i < (M ? 2 * Math.floor((M + 40) / 26) : 9); i++) {
+      var side = i % 2 ? 1 : -1, off = (i >> 1) * 26 + (j ? 0 : 14), x = side < 0 ? L + off - 8 : R - off + 8, top = 26 + off * (M ? 78 / (M + 40) : 0.72) + r() * 24 - (j ? 0 : 12), hw = 17 + r() * 9;
       c.fillStyle = j ? '#12162f' : '#2c2750';
       c.beginPath(); c.moveTo(x, top); for (var k = 1; k < 9; k++) { c.lineTo(x + hw * k / 8, top + k * 21); c.lineTo(x + hw * k / 13, top + k * 21 - 4); } c.lineTo(x, 260); for (k = 8; k > 0; k--) { c.lineTo(x - hw * k / 13, top + k * 21 - 4); c.lineTo(x - hw * k / 8, top + k * 21); } c.fill();
     }
     // 奥の格子
-    g = c.createLinearGradient(0, 190, 0, H); g.addColorStop(0, '#34211a'); g.addColorStop(1, '#241612'); c.fillStyle = g; c.fillRect(0, 190, W, H);
-    for (i = 0; i < 28; i++) { x = i * 20 - 4; g = c.createLinearGradient(x, 0, x + 11, 0); g.addColorStop(0, '#6d4630'); g.addColorStop(0.4, '#59382a'); g.addColorStop(1, '#38211a'); c.fillStyle = g; c.fillRect(x, 190, 11, H); }
+    g = c.createLinearGradient(0, 190, 0, H); g.addColorStop(0, '#34211a'); g.addColorStop(1, '#241612'); c.fillStyle = g; c.fillRect(L, 190, R - L, H);
+    for (i = -Math.ceil(M / 20); i < 28 + M / 20; i++) { x = i * 20 - 4; g = c.createLinearGradient(x, 0, x + 11, 0); g.addColorStop(0, '#6d4630'); g.addColorStop(0.4, '#59382a'); g.addColorStop(1, '#38211a'); c.fillStyle = g; c.fillRect(x, 190, 11, H); }
     // 横木
     C.RAILS.forEach(function (y) {
-      c.fillStyle = 'rgba(15,6,4,.5)'; c.fillRect(0, y + 7, W, 9);
-      g = c.createLinearGradient(0, y - 8, 0, y + 8); g.addColorStop(0, '#a86e45'); g.addColorStop(0.3, '#8a5534'); g.addColorStop(1, '#56321f'); c.fillStyle = g; c.fillRect(0, y - 8, W, 16);
+      c.fillStyle = 'rgba(15,6,4,.5)'; c.fillRect(L, y + 7, R - L, 9);
+      g = c.createLinearGradient(0, y - 8, 0, y + 8); g.addColorStop(0, '#a86e45'); g.addColorStop(0.3, '#8a5534'); g.addColorStop(1, '#56321f'); c.fillStyle = g; c.fillRect(L, y - 8, R - L, 16);
     });
     // 奥に重なる絵馬
-    C.BACK.forEach(function (b, n) { putSprite(c, emaSprite(0.3, texOther[(n + 1) % 4], writeWish({ lines: C.WISHES[(n + 5) % 12].lines }, n + 11, '#33261d'), CORDS[n % 5]), b.x, b.y, b.w, (r() - 0.5) * 0.1); });
-    c.fillStyle = 'rgba(20,12,24,.42)'; c.fillRect(0, 248, W, H);
-    C.RAILS.forEach(function (y) { c.fillStyle = 'rgba(150,96,60,.55)'; c.fillRect(0, y - 8, W, 5); });
+    C.BACK.concat(M ? C.FARBACK : []).forEach(function (b, n) { putSprite(c, emaSprite(0.3, texOther[(n + 1) % 4], writeWish({ lines: C.WISHES[(n + 5) % 12].lines }, n + 11, '#33261d'), CORDS[n % 5]), b.x, b.y, b.w, (r() - 0.5) * 0.1); });
+    c.fillStyle = 'rgba(20,12,24,.42)'; c.fillRect(L, 248, R - L, H);
+    C.RAILS.forEach(function (y) { c.fillStyle = 'rgba(150,96,60,.55)'; c.fillRect(L, y - 8, R - L, 5); });
     // 屋根
     g = c.createLinearGradient(0, 158, 0, 206); g.addColorStop(0, '#4c6a68'); g.addColorStop(0.55, '#2e4549'); g.addColorStop(1, '#1b2a31'); c.fillStyle = g;
-    c.beginPath(); c.moveTo(-10, 172); c.quadraticCurveTo(270, 150, 550, 172); c.lineTo(550, 206); c.quadraticCurveTo(270, 190, -10, 206); c.fill();
-    c.strokeStyle = 'rgba(12,22,28,.5)'; c.lineWidth = 1.2; for (i = 0; i < 46; i++) { x = i * 12; var dy = Math.pow((x - 270) / 280, 2) * 11; c.beginPath(); c.moveTo(x, 161 + dy); c.lineTo(x + (x - 270) * 0.012, 198 + dy * 0.75); c.stroke(); }
-    c.strokeStyle = '#d9b36a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-10, 172); c.quadraticCurveTo(270, 150, 550, 172); c.stroke();
-    c.fillStyle = '#a5321f'; c.beginPath(); c.moveTo(-10, 206); c.quadraticCurveTo(270, 190, 550, 206); c.lineTo(550, 217); c.quadraticCurveTo(270, 203, -10, 217); c.fill();
+    c.beginPath(); c.moveTo(L - 10, 172); c.quadraticCurveTo(270, 150, R + 10, 172); c.lineTo(R + 10, 206); c.quadraticCurveTo(270, 190, L - 10, 206); c.fill();
+    c.strokeStyle = 'rgba(12,22,28,.5)'; c.lineWidth = 1.2; for (i = -Math.ceil(M / 12); i < 46 + M / 12; i++) { x = i * 12; var dy = Math.pow((x - 270) / (280 + M), 2) * 11; c.beginPath(); c.moveTo(x, 161 + dy); c.lineTo(x + (x - 270) * 0.012, 198 + dy * 0.75); c.stroke(); }
+    c.strokeStyle = '#d9b36a'; c.lineWidth = 2; c.beginPath(); c.moveTo(L - 10, 172); c.quadraticCurveTo(270, 150, R + 10, 172); c.stroke();
+    c.fillStyle = '#a5321f'; c.beginPath(); c.moveTo(L - 10, 206); c.quadraticCurveTo(270, 190, R + 10, 206); c.lineTo(R + 10, 217); c.quadraticCurveTo(270, 203, L - 10, 217); c.fill();
     // 注連縄と紙垂
     var ropeY = function (px) { return 214 + Math.sin(px / 180 * Math.PI) * Math.sin(px / 180 * Math.PI) * 11; };
-    for (i = -4; i < W + 6; i += 5) { c.save(); c.translate(i, ropeY(i)); c.rotate(-0.7); c.fillStyle = '#7d5f2e'; c.beginPath(); c.ellipse(0, 1, 9, 4.2, 0, 0, TAU); c.fill(); c.fillStyle = '#dfc07c'; c.beginPath(); c.ellipse(0, 0, 8, 3, 0, 0, TAU); c.fill(); c.restore(); }
-    [175, 365, 12, 528].forEach(function (px) { c.save(); c.translate(px, ropeY(px) + 4); c.fillStyle = '#fbf7ec'; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6;
+    for (i = L - 4; i < R + 6; i += 5) { c.save(); c.translate(i, ropeY(i)); c.rotate(-0.7); c.fillStyle = '#7d5f2e'; c.beginPath(); c.ellipse(0, 1, 9, 4.2, 0, 0, TAU); c.fill(); c.fillStyle = '#dfc07c'; c.beginPath(); c.ellipse(0, 0, 8, 3, 0, 0, TAU); c.fill(); c.restore(); }
+    [175, 365, 12, 528].concat(M ? [-168, -348, -528, 708, 888, 1068] : []).forEach(function (px) { c.save(); c.translate(px, ropeY(px) + 4); c.fillStyle = '#fbf7ec'; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 6;
       path(c, [[-5, 0], [5, 0], [5, 11], [11, 11], [11, 23], [4, 23], [4, 34], [-6, 34], [-6, 19], [1, 19], [1, 14], [-5, 14]]); c.fill(); c.restore(); });
     return cv0;
-  })();
+  }
+  var sceneBg = makeScene(0), farBg = null;
+  function sceneOf(M) { return M ? farBg || (farBg = makeScene(M)) : sceneBg; } // 横長の景色は、使うときに一度だけ描く
   var writeBg = (function () { // 同じ景色を強くぼかして、書く画面の背景に（縮小→拡大。ctx.filter は Safari で使えないことがある）
     var a = canvas(34, 60), b = canvas(135, 240), c = canvas(W, H), g;
     g = a.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(sceneBg, 0, 0, 34, 60);
@@ -672,8 +754,11 @@ var EmaCore = (function () {
   }
 
   /* ================= 描画 ================= */
-  function drawWrite(c) { c.drawImage(writeBg, 0, 0, W, H); var v = app.view; drawBoard(c, { x: v.x, y: v.y, w: C.WRITE.w * v.z }, 0);
-    if (v.z > 1) { // 拡大した板が題字や倍率ボタンの下に潜るよう、上に帯を敷く
+  var S = C.STAGE; // 画面の大きさ（縦 540×960、横長 可変×720）
+  function blurBg(c) { var h = S.w * H / W; c.drawImage(writeBg, 0, 0, S.w, h); } // 幅に合わせる。横長では下がはみ出す
+  function inScene(c, cam, f) { c.save(); c.translate(cam.x, cam.y); c.scale(cam.z, cam.z); f(); c.restore(); }
+  function drawWrite(c) { blurBg(c); var v = app.view; drawBoard(c, { x: v.x, y: v.y, w: C.WRITE.w * v.z }, 0);
+    if (v.z > 1 && !S.wide) { // 拡大した板が題字や倍率ボタンの下に潜るよう、上に帯を敷く
       var b = C.PORT.y0; c.globalAlpha = C.smooth(1, 1.12, v.z); c.drawImage(writeBg, 0, 0, W, b, 0, 0, W, b); c.fillStyle = '#c5341f'; c.fillRect(0, b - 3, W, 3); c.globalAlpha = 1;
     } }
   function drawBoard(c, P, ang) {
@@ -694,38 +779,42 @@ var EmaCore = (function () {
   /* ---- タイトル：絵馬掛けの景色に、絵の描かれた絵馬を1枚掛ける ---- */
   var titleArt = null; // 書く画面へ移り終えたら捨てる
   function makeTitle() {
-    var bg = canvas(W * 2, H * 2), c = bg.getContext('2d'), g; c.scale(2, 2); c.imageSmoothingQuality = 'high'; c.drawImage(sceneBg, 0, 0, W, H);
-    C.OTHERS.forEach(function (o, n) { shadowed(c, otherSprites[n], o, 0); });
-    g = c.createLinearGradient(0, 0, 0, H); [[0, .3], [.17, .12], [.3, .3], [.67, .5], [.715, .9], [1, .93]].forEach(function (q) { g.addColorStop(q[0], 'rgba(13,13,42,' + q[1] + ')'); }); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var M = S.wide ? C.EXTRA : 0, bg = canvas((W + M * 2) * 2, H * 2), c = bg.getContext('2d'), g; c.scale(2, 2); c.translate(M, 0); c.imageSmoothingQuality = 'high'; c.drawImage(sceneOf(M), -M, 0, W + M * 2, H);
+    C.OTHERS.forEach(function (o, n) { shadowed(c, otherSprites[n], o, 0); }); if (M) C.FAR.forEach(function (o) { shadowed(c, farSprite(o.wish), o, 0); });
+    g = c.createLinearGradient(0, 0, 0, H); (M ? [[0, .2], [.17, .12], [.3, .34], [1, .5]] : [[0, .3], [.17, .12], [.3, .3], [.67, .5], [.715, .9], [1, .93]]).forEach(function (q) { g.addColorStop(q[0], 'rgba(13,13,42,' + q[1] + ')'); }); c.fillStyle = g; c.fillRect(-M, 0, W + M * 2, H);
     c.globalCompositeOperation = 'lighter'; add(c, halo, 270, 470, 720, 640, 0.42);
-    titleArt = { bg: bg, t: 0, ang: 0, ema: emaSprite(0.8, texUser, function (c) { // 初日の出と富士、桜
+    titleArt = { bg: bg, wide: S.wide, t: titleArt ? titleArt.t : 0, ang: 0, ema: emaSprite(0.8, texUser, function (c) { // 初日の出と富士、桜
       c.save(); c.beginPath(); c.rect(0, 0, 1000, 487); c.clip(); art(c, 'sun', 500, 430, 190); c.restore(); art(c, 'fuji', 500, 660, 250);
       [[150, 400, 62], [852, 385, 54], [118, 640, 44], [890, 610, 60], [215, 270, 32]].forEach(function (q) { art(c, 'sakura', q[0], q[1], q[2]); });
     }) };
   }
+  function titleScene(c) {
+    var M = S.wide ? C.EXTRA : 0; inScene(c, C.titleCam(), function () { c.drawImage(titleArt.bg, -M, 0, W + M * 2, H); }); if (!M) return;
+    var g = c.createLinearGradient(S.w - 580, 0, S.w - 430, 0); g.addColorStop(0, 'rgba(13,13,42,0)'); g.addColorStop(1, 'rgba(13,13,42,.8)'); c.fillStyle = g; c.fillRect(S.w - 580, 0, 580, S.h); // 題字の下を暗く
+  }
   function drawTitle(c) {
     var a = titleArt, P = C.TITLE; a.ang = C.swing(a.t, 2, calm) * 0.8;
-    c.drawImage(a.bg, 0, 0, W, H); shadowed(c, a.ema, P, a.ang);
+    titleScene(c); shadowed(c, a.ema, P, a.ang);
   }
   function drawOpening(c) { // 景色がぼけ、絵馬が手元に来て、絵が消えて白木になる
     var P = C.openAt(app.open), a = titleArt, ang = a.ang * (1 - P.k);
-    c.drawImage(a.bg, 0, 0, W, H); c.globalAlpha = P.k; c.drawImage(writeBg, 0, 0, W, H); c.globalAlpha = 1;
+    titleScene(c); c.globalAlpha = P.k; blurBg(c); c.globalAlpha = 1;
     drawBoard(c, P, ang); c.globalAlpha = 1 - P.k; putSprite(c, a.ema, P.x, P.y, P.w, ang); c.globalAlpha = 1;
   }
   function boardLight(c) { // 板そのものが内側から明るみ、線のまわりが光る（屋根と紐の下に敷く）
     c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.34; c.fillStyle = '#ffe9cc'; c.fillRect(0, 0, 1000, 860);
     c.globalAlpha = 0.6; c.drawImage(halo, -300, -200, 1600, 1400); c.globalAlpha = 0.9; c.drawImage(inkHalo, -GP * 2, -GP * 2, 1000 + GP * 4, 860 + GP * 4); c.restore();
   }
-  function drawHang(c, t, still) {
-    var g = C.glowAt(t), b = C.beamAt(t), U = C.USER, s = U.w / 1000, cx = U.x, cy = U.y + 96, i;
+  function drawHang(c, t, still) { // 景色の座標（540×960）で描く。still = 書き出し（いつも縦）
+    var M = S.wide && !still ? C.EXTRA : 0, L = -M, R = W + M, cam = C.hangCam(), g = C.glowAt(t), b = C.beamAt(t), U = C.USER, s = U.w / 1000, cx = U.x, cy = U.y + 96, i;
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
-    c.drawImage(sceneBg, 0, 0, W, H);
-    C.OTHERS.forEach(function (o, n) { shadowed(c, otherSprites[n], o, C.swing(t, n + 4, calm)); });
+    c.drawImage(sceneOf(M), L, 0, R - L, H);
+    C.OTHERS.forEach(function (o, n) { shadowed(c, otherSprites[n], o, C.swing(t, n + 4, calm)); }); if (M) C.FAR.forEach(function (o, n) { shadowed(c, farSprite(o.wish), o, C.swing(t, n + 1, calm)); });
     Object.keys(C.SIDES).forEach(function (k, n) { shadowed(c, cheerSprites[k], C.SIDES[k], C.swing(t, n, calm)); });
     // 境内の暗がり。自分の絵馬が光るほど、まわりの絵馬に光が届く
     var d = c.createRadialGradient(cx, cy, 60, cx, cy, 520);
     d.addColorStop(0, 'rgba(13,13,42,' + (0.5 - 0.32 * g) + ')'); d.addColorStop(0.42, 'rgba(13,13,42,' + (0.54 - 0.27 * g) + ')'); d.addColorStop(1, 'rgba(10,10,36,.66)');
-    c.fillStyle = d; c.beginPath(); c.moveTo(0, 171); c.quadraticCurveTo(270, 151, W, 171); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = d; c.beginPath(); c.moveTo(L, 171); c.quadraticCurveTo(270, 151, R, 171); c.lineTo(R, H); c.lineTo(L, H); c.fill();
     // 天が開く光・光の柱・後光（自分の絵馬の後ろ）
     c.globalCompositeOperation = 'lighter';
     add(c, halo, 270, 60, 640, 340, b * 0.3);
@@ -735,7 +824,7 @@ var EmaCore = (function () {
     c.save(); c.translate(cx, cy); c.rotate(-t * 0.03); add(c, rays, 0, 0, 700, 700, g * 0.42); c.restore();
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     // 自分の絵馬：書く位置から飛んで釘に掛かる
-    var k = C.smooth(0, TL.land, t), P = C.WRITE, tau = t - TL.land;
+    var k = C.smooth(0, TL.land, t), P = { x: (C.WRITE.x - cam.x) / cam.z, y: (C.WRITE.y - cam.y) / cam.z, w: C.WRITE.w / cam.z }, tau = t - TL.land;
     var x = C.lerp(P.x, U.x, k), y = C.lerp(P.y, U.y, k) - Math.sin(k * Math.PI) * 30, w = C.lerp(P.w, U.w, k);
     var ang = tau > 0 && !calm ? 0.1 * Math.exp(-1.25 * tau) * Math.sin(tau * 5.2) + C.swing(t, 2, calm) * 0.6 * C.smooth(1, 3, tau) : 0;
     if (still) ang = 0;
@@ -780,17 +869,24 @@ var EmaCore = (function () {
   /* ================= 画面と時間 ================= */
   var cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), manual = false;
   function resize() {
-    var vw = window.innerWidth, vh = window.innerHeight, w = Math.min(vw, vh * 9 / 16), h = w * 16 / 9;
-    stage.style.width = w + 'px'; stage.style.height = h + 'px'; document.documentElement.style.setProperty('--u', (w / W) + 'px');
-    cv.width = Math.round(Math.min(1080, w * Math.min(window.devicePixelRatio || 1, 3))); cv.height = Math.round(cv.width * 16 / 9); app.dirty = true;
+    var vw = window.innerWidth, vh = window.innerHeight, was = S.wide; C.setLayout(vw, vh);
+    var u = Math.min(vw / S.w, vh / S.h), w = S.w * u, h = S.h * u;
+    stage.style.width = w + 'px'; stage.style.height = h + 'px'; document.documentElement.style.setProperty('--u', u + 'px'); stage.classList.toggle('wide', S.wide);
+    cv.width = Math.round(Math.min(S.wide ? 2400 : 1080, w * Math.min(window.devicePixelRatio || 1, 3))); cv.height = Math.round(cv.width * S.h / S.w); app.dirty = true;
+    pinch = null; pan = null; app.view = C.clampView(was === S.wide ? app.view : C.HOME); if (app.view.z === 1) app.hand = false;
+    if (titleArt && titleArt.wide !== S.wide) makeTitle();
   }
   function draw() {
-    var k = cv.width / W; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingQuality = 'high';
+    var k = cv.width / S.w; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingQuality = 'high';
     if (app.mode === 'title') { if (app.dirty || !calm) drawTitle(ctx); app.dirty = false; return; }
     if (app.mode === 'write' && app.open < C.OPEN) { drawOpening(ctx); return; }
     if (app.mode === 'write') { if (app.dirty) drawWrite(ctx); app.dirty = false; return; }
-    drawHang(ctx, app.t);
-    if (app.t < 0.7) { ctx.globalAlpha = 1 - C.smooth(0, 0.7, app.t); ctx.drawImage(writeBg, 0, 0, W, H); ctx.globalAlpha = 1; putSprite(ctx, userBig, C.lerp(270, C.USER.x, 0), C.lerp(C.WRITE.y, C.USER.y, C.smooth(0, 1, app.t)) - Math.sin(C.smooth(0, 1, app.t) * Math.PI) * 30, C.lerp(C.WRITE.w, C.USER.w, C.smooth(0, 1, app.t)), 0); }
+    inScene(ctx, C.hangCam(), function () { drawHang(ctx, app.t); });
+    if (app.t < 0.7) { // 書く画面の景色から、絵馬掛けへ
+      ctx.globalAlpha = 1 - C.smooth(0, 0.7, app.t); blurBg(ctx); ctx.globalAlpha = 1;
+      var q = C.hangCam(), e = C.smooth(0, 1, app.t), P = C.WRITE, U = C.USER;
+      putSprite(ctx, userBig, C.lerp(P.x, U.x * q.z + q.x, e), C.lerp(P.y, U.y * q.z + q.y, e) - Math.sin(e * Math.PI) * 30 * q.z, C.lerp(P.w, U.w * q.z, e), 0);
+    }
   }
   function update(dt) {
     if (app.mode === 'title') { titleArt.t += dt; return; }
@@ -805,7 +901,7 @@ var EmaCore = (function () {
   function frame(now) { requestAnimationFrame(frame); var dt = Math.min(0.05, (now - prev) / 1000 || 0); prev = now; if (manual || !$('sheet').classList.contains('gone')) return; update(dt); draw(); }
 
   /* ================= 操作 ================= */
-  function toStage(e) { var r = cv.getBoundingClientRect(), k = W / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
+  function toStage(e) { var r = cv.getBoundingClientRect(), k = S.w / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; }
   function toUnits(p) { return C.toBoard(app.view, p[0], p[1]); }
   var pid = null, lastT = 0, grab = null;
   function start() { // タイトル → 書く画面
@@ -844,7 +940,7 @@ var EmaCore = (function () {
     press($('btnMove'), app.hand); stage.classList.toggle('moving', on && app.hand);
     $('lead').textContent = !big ? '願いごとを、文字でも絵でも' : app.hand ? 'なぞると、見る場所が動きます' : '2本指か「動かす」で移動できます';
   }
-  function zoomStep(dir) { if (pid !== null || busy) return; setView(C.zoomView(app.view, C.nextZoom(app.view.z, dir), W / 2, (C.PORT.y0 + C.PORT.y1) / 2)); }
+  function zoomStep(dir) { if (pid !== null || busy) return; setView(C.zoomView(app.view, C.nextZoom(app.view.z, dir), (C.PORT.x0 + C.PORT.x1) / 2, (C.PORT.y0 + C.PORT.y1) / 2)); }
   $('btnIn').onclick = function () { zoomStep(1); }; $('btnOut').onclick = function () { zoomStep(-1); };
   $('btnWhole').onclick = function () { if (pid === null && !busy) home(); };
   $('btnMove').onclick = function () { if (pid === null && !busy) { app.hand = !app.hand; refreshZoom(); } };
@@ -952,7 +1048,7 @@ var EmaCore = (function () {
 
   /* 画像・共有。先に画像を作っておき、ボタンを押した瞬間に共有を呼ぶ（iOS は押した直後でないと拒否する） */
   var shots = {}, kind = 'scene';
-  function closeSheet() { show('sheet', false); $('shot').removeAttribute('src'); Object.keys(shots).forEach(function (k) { if (shots[k]) URL.revokeObjectURL(shots[k].url); }); shots = {}; }
+  function closeSheet() { show('sheet', false); show('xguide', false); $('shot').removeAttribute('src'); Object.keys(shots).forEach(function (k) { if (shots[k]) URL.revokeObjectURL(shots[k].url); }); shots = {}; }
   function openShot(k) {
     kind = k; press($('pkScene'), k === 'scene'); press($('pkEma'), k === 'ema');
     if (shots[k]) { $('shot').src = shots[k].url; ready(true); return; }
@@ -977,7 +1073,26 @@ var EmaCore = (function () {
     if (C.shareMethod(navigator, file) !== 'share') { save('この環境では共有できないため、画像を保存しました'); return; }
     navigator.share({ files: [file], title: '超 絵馬 2027', text: C.SHARE_TEXT }).catch(function (e) { if (!e || e.name !== 'AbortError') save('共有できなかったため、画像を保存しました'); });
   };
-  $('shX').onclick = function () { clickLink(function (l) { l.href = C.xUrl(); l.target = '_blank'; l.rel = 'noopener noreferrer'; }); };
+  /* X の投稿画面には、リンクから画像を渡せない。PC では画像をコピーしておき、投稿画面で貼り付けてもらう（コピーできなければ保存） */
+  var pc = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  if (pc) $('xNote').textContent = 'Xには、コピーした画像を貼り付けて投稿できます';
+  function openX() { clickLink(function (l) { l.href = C.xUrl(); l.target = '_blank'; l.rel = 'noopener noreferrer'; }); }
+  function copyImage(blob) { // 押した直後に呼ぶ（Safari は間が空くと拒否する）
+    try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); } catch (e) { return Promise.reject(e); }
+  }
+  function xGuide(state, how, key) {
+    $('xState').textContent = state; $('xHow').textContent = ''; how.forEach(function (t, i) { if (i) $('xHow').appendChild(document.createElement('br')); $('xHow').appendChild(document.createTextNode(t)); });
+    if (key) { var k = document.createElement('kbd'); k.textContent = key; $('xHow').appendChild(k); $('xHow').appendChild(document.createTextNode(' を押すと、画像が付きます')); }
+    show('xguide', true); $('xOpen').focus();
+  }
+  $('shX').onclick = function () {
+    var s = shots[kind]; if (!pc) { openX(); return; } if (!s) return;
+    $('xThumb').src = s.url;
+    copyImage(s.blob).then(function () {
+      xGuide('画像をコピーしました', ['Xの投稿画面が開いたら、文章の欄で', ''], C.pasteKey(navigator.platform));
+    }, function () { save('画像を保存しました'); xGuide('画像を保存しました', ['Xの投稿画面が開いたら、画像のボタンから', '「' + s.name + '」を選んでください']); });
+  };
+  $('xOpen').onclick = function () { openX(); }; $('xBack').onclick = function () { show('xguide', false); };
 
   /* ================= 音（合成。木の音・鈴・笙ふうの和音） ================= */
   var sfx = (function () {
@@ -1003,13 +1118,14 @@ var EmaCore = (function () {
   })();
   $('btnSound').onclick = function () { app.sound = !app.sound; if (app.sound) { sfx.unlock(); sfx.bell(0.05); } else sfx.hush(); try { localStorage.setItem('my-ema-sound', app.sound ? '1' : '0'); } catch (e) { /* 保存できない環境 */ } refresh(); };
 
-  window.addEventListener('resize', resize);
-  makeTitle(); resize(); refresh(); draw(); requestAnimationFrame(frame);
+  window.addEventListener('resize', function () { if (pid !== null) { pid = null; up(); } resize(); refreshZoom(); });
+  resize(); makeTitle(); refresh(); draw(); requestAnimationFrame(frame);
 
   if (/[?&]debug\b/.test(location.search)) window.__game = {
     manual: function (on) { manual = !!on; }, step: function (dt) { update(dt); app.dirty = true; draw(); },
     seek: function (t) { app.t = t; app.done = t >= TL.end; refresh(); draw(); },
     state: function () { return { mode: app.mode, opening: app.open < C.OPEN, view: app.view, hand: app.hand, live: !!app.live, placing: app.placing && [app.placing.x, app.placing.y], t: app.t, done: app.done, ops: app.ops.length, hasInk: C.hasInk(app.ops), cheers: app.cheers, points: app.src.length, bb: app.bb, particles: parts.length, audio: sfx.info(), sound: app.sound, ops_: JSON.parse(JSON.stringify(app.ops)) }; },
+    home: function () { return { sw: S.w, wide: S.wide, x: C.HOME.x, y: C.HOME.y, w: C.WRITE.w }; },
     touchDown: down, touchMove: move, touchUp: up, start: hang, inkCanvas: inkCv, renderExport: renderExport, redraw: redrawInk
   };
 })();

@@ -1,13 +1,13 @@
 # 超 絵馬 2027
 
 絵馬に願いごとを書いて神社に掛けると、書いたものが光になって天へ昇るミニWebサービス。
-本体は `index.html` 1ファイル（単一ファイル・外部アセットなし・外部フォントなし・端末内で完結）。
+本体は `index.html` 1ファイル（単一ファイル・外部フォントなし・端末内で完結）。ほかに読み込むのは同じ場所の favicon だけ。
 
 - 旧タイトル「マイ・絵馬」。2026-12-31 にユーザーの指示で「超 絵馬 2027」に改題（v4）
 - 仕様の正は [SPEC.md](SPEC.md)。この README は引き継ぎ用の詳細メモ
 - 開発経緯：Muse VM 上の Claude Code（Opus 5.6）が v1〜v4 を制作し、Muse が検証してユーザーへ納品した。以後の開発は Mac mini の Claude Code が引き継ぐ
 - Notion「ゲームアイデア」DB の記録名も「超 絵馬 2027」（確度：仕掛中）
-- 未公開。公開先 URL は仮で `https://game.chozo.net/my-ema/`（`index.html` 内の定数 `SITE`）。公開時に確定したら `SITE` と透かし（定数 `WATERMARK`）を確認すること
+- 公開先は `https://game.chozo.net/choema-2027/`（2027-01-01 公開。Cloudflare Workers、リポジトリ名・Worker 名・ビルドの出力先と同じ slug）。変えるときは `index.html` の定数 `SITE` と OGP のタグ、`wrangler.jsonc`、`tools/` をそろえて直す
 
 ## 遊び方（サービスの流れ）
 
@@ -18,7 +18,7 @@
 3. **掛ける**：絵馬が飛んで絵馬掛け中央に掛かり、4.2 秒周期で柔らかく明滅する（0.68〜1.0、点滅ではない）
    - 上下左右の隣接絵馬は、位置から決まる応援文（左→「右のやつの…」等、8 種から 4 枚とも別文面・必ず 1 枚は基本形）。周囲は一般的な願いの絵馬
 4. **昇る**：書いたストローク自体が金の光になって絵馬を離れ、光の粒（約 230 個）と一緒に天へ昇って溶ける（約 10 秒、スキップ／リプレイ可）。その後も粒 30 個が昇り続ける
-5. **届ける**：1080×1920 PNG 書き出し 2 種（絵馬掛けの景色＝願いが空に届いた 7.0 秒の場面／絵馬だけ）、透かし「超 絵馬 2027 game.chozo.net」。Web Share API（不可なら保存にフォールバック）、X 投稿インテント（画像は自動添付できないので保存して添える案内付き）。共有テキストに願いの中身は含めない。ハッシュタグ `#超絵馬2027`、保存ファイル名 `cho-ema-2027-*`
+5. **届ける**：1080×1920 PNG 書き出し 2 種（絵馬掛けの景色＝願いが空に届いた 7.0 秒の場面／絵馬だけ）、透かし「超 絵馬 2027 game.chozo.net」。Web Share API（不可なら保存にフォールバック）、X 投稿（X の仕様で画像は自動添付できない。PC では画像をクリップボードへコピーし、投稿画面で貼り付ける案内を出す。コピーできなければ保存する。スマホは保存して添える案内）。共有テキストに願いの中身は含めない。ハッシュタグ `#超絵馬2027`、保存ファイル名 `cho-ema-2027-*`
 
 ## プライバシー設計（変更時に壊さないこと）
 
@@ -29,21 +29,38 @@
 
 - 描画は Canvas。ストロークは**板の座標系**で保持し、ズームは表示変換のみ。これにより拡大中に書いた線も 100% 表示・掛けた場面・書き出しで同じ位置・太さに再現される
 - ズーム中に道具や上の帯に隠れる領域へは線を伸ばさない（見えないインクを作らない）
+- 画面の配置は2種類。縦長は 540×960、横長（幅が高さの 1.25 倍以上。PC など）は高さ 720・幅 900〜1512 の座標で、絵馬を左に大きく、道具を右のパネルに置く。切り替えは `EmaCore.setLayout` と CSS の `.wide`。書き出し画像はどちらでも同じ縦 1080×1920
 - 音は WebAudio 合成（木の音・鈴・笙ふうの和音）、ON/OFF 切替あり。ブラウザの自動再生制限のため初回タッチまで鳴らない
 - リンク生成は `createElement('a')` を使うこと（JS 文字列に `<a href=` を書くとプレビューが真っ黒になる既知の問題への対策）
 - `?debug` を付けると `window.__game`（`manual` / `step` / `seek` / `state`）が使える
 
-## テスト
+## 開発とテスト
 
 ```
 npm ci
-npm test             # ロジックテスト 20 件（ブラウザ不要）
-npm run test:screen  # 画面テスト（Playwright、実操作で書く→掛ける→書き出す。画像は screenshots/ へ）
-npm run serve        # 手元で開く
+npm run dev          # 開発サーバー http://127.0.0.1:8080/（PORT・HOST で変更可。同じ LAN のスマホで試すときは HOST=0.0.0.0）
+npm test             # ロジックテスト 21 件（ブラウザ不要）
+npm run test:screen  # ビルドして画面テスト（playwright-core、実操作で書く→掛ける→書き出す。画像は screenshots/ へ）
+npm run build        # 公開用ファイルを dist/choema-2027/ に生成
+npm run ogp          # public/ogp.png を作り直す（実際の画面で「大吉」を掛けた場面を撮る）
+npm run deploy       # ビルドして Cloudflare Workers へ公開
 ```
 
-- 画面テストは Google Chrome を使う。別の Chromium を使うときは環境変数 `PW_CHROME_PATH` にパスを入れる。部分実行は `node tests/screens.js title|write|zoom|hang|export|small|pc`
-- v4 時点の検証結果：ロジック 20/20、画面テスト全項目合格（ピンチは CDP の模擬タッチで検証）
+- 画面テストは Google Chrome を使う。別の Chromium を使うときは環境変数 `PW_CHROME_PATH` にパスを入れる。部分実行はビルド後に `node tests/screens.js title|write|zoom|hang|export|small|pc|wide`
+- 画面テストでは 2D Canvas を CPU で描かせる（`tests/pw.js`）。Mac の Chrome の GPU 描画では線の縁の濃さが描くたびに少し変わり、「描き直しても同じ形」の画素比較が約 0.3% ずれて NG になるため。アプリの不具合ではない
+- 2027-01-01 の確認（Mac）：ロジック 21/21、画面テスト全項目合格。開発サーバーを Chrome（GPU 描画）で開き、書く→掛ける→昇る→画像シートまで動作を確認
+
+## ファイル構成
+
+```
+index.html              本体（CSS・JS を含む1ファイル）
+public/                 favicon.svg と ogp.png（1200×630）。公開時に index.html と同じ場所へ置く
+tools/                  serve.mjs（開発サーバー）、build-dist.mjs（ビルド）、ogp/make-ogp.mjs（OGP 画像）
+tests/                  logic.test.js、screens.js、pw.js（ブラウザの起動）
+docs/                   各版の制作指示書
+wrangler.jsonc          Cloudflare Workers の設定
+SPEC.md                 仕様
+```
 
 ## バージョン経緯
 
@@ -53,8 +70,10 @@ npm run serve        # 手元で開く
 | v2 | タイトル画面を追加（「絵馬を書く」ボタンで遷移）。旧版は手元の `v1_backup/`（リポジトリには含めていない） |
 | v3 | 書く画面の拡大（倍率指定・ピンチ・パン・PC ホイール） |
 | v4 | タイトルを「超 絵馬 2027」に改題（題字・見出し・透かし・共有文・ファイル名）。フォルダ名と URL の `my-ema` は内部識別子として不変 |
+| v4（2027-01-01） | 画面・機能は同じ。フォルダ構成を整え、favicon・OGP・公開設定を追加。URL を `my-ema` から `choema-2027` に変更 |
+| v5（2027-01-01） | PC など横長の画面で、窓いっぱいに大きく表示する配置を追加。縦長の画面と書き出し画像は v4 と同じ。PC の「Xに投稿」は、画像をコピーして貼り付ける方式に変更 |
 
-各版の制作指示書は `PROMPT.md`（v1）、`PROMPT_v2_TITLE.md`、`PROMPT_v3_ZOOM.md`、`PROMPT_v4_TITLE_NAME.md` として残してある。
+各版の制作指示書は `docs/` に `PROMPT_v1.md`、`PROMPT_v2_TITLE.md`、`PROMPT_v3_ZOOM.md`、`PROMPT_v4_TITLE_NAME.md` として残してある。
 
 ## 未検証（引き継ぎ時の宿題）
 
@@ -66,3 +85,9 @@ npm run serve        # 手元で開く
 ## リポジトリに含めていないもの
 
 - `node_modules/`、`screenshots/`（テストで再生成できる）、`v1_backup/`〜`v3_backup/`（旧版一式、Muse VM 側に保管）、`claude-run*.log`（制作ログ）
+
+## ライセンス
+
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+「超 絵馬 2027」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。
