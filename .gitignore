@@ -14,3 +14,6 @@ v1_backup/
 v2_backup/
 v3_backup/
 claude-run*.log
+
+# 告知動画の BGM（npm run promo で毎回作り直す）
+tools/promo/bgm.wav

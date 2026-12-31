@@ -1105,25 +1105,31 @@ var EmaCore = (function () {
 
   /* ================= 音（合成。木の音・鈴・笙ふうの和音） ================= */
   var sfx = (function () {
-    var ac = null, master = null, bus = null;
+    var ac = null, master = null, bus = null, when = null, log = null; // when・log は告知動画の書き出し用（tools/promo）
     function on() { return app.sound && ac && ac.state !== 'closed'; }
+    function now() { return when === null ? ac.currentTime : when; }
+    function rec(name, args) { if (!log || when !== null) return false; log.push({ name: name, args: args }); return true; }
     function newBus() { bus = ac.createGain(); bus.connect(master); }
     function tone(f, type, t0, a, peak, r, out) { var o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + r); o.connect(g); g.connect(out || bus); o.start(t0); o.stop(t0 + a + r + 0.05); }
-    return {
+    var self = {
       unlock: function () {
-        if (!app.sound) return;
+        if (!app.sound || log) return;
         try { if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination); newBus(); } if (ac.state !== 'running') ac.resume(); } catch (e) { ac = null; }
       },
-      knock: function () { if (!on()) return; var t = ac.currentTime; [[430, 0.35], [690, 0.2], [1130, 0.1]].forEach(function (q) { tone(q[0], 'sine', t, 0.002, q[1], 0.11); tone(q[0] * 0.94, 'sine', t + 0.13, 0.002, q[1] * 0.45, 0.09); }); },
-      bell: function (d) { if (!on()) return; var t = ac.currentTime + d; for (var i = 0; i < 9; i++) { var at = t + i * 0.085 + (i % 3) * 0.013, f = 2350 + (i * 377) % 900; tone(f, 'sine', at, 0.002, 0.05 * (1 - i / 12), 0.5); tone(f * 1.52, 'sine', at, 0.002, 0.022, 0.35); } },
+      knock: function () { if (rec('knock', []) || !on()) return; var t = now(); [[430, 0.35], [690, 0.2], [1130, 0.1]].forEach(function (q) { tone(q[0], 'sine', t, 0.002, q[1], 0.11); tone(q[0] * 0.94, 'sine', t + 0.13, 0.002, q[1] * 0.45, 0.09); }); },
+      bell: function (d) { if (rec('bell', [d]) || !on()) return; var t = now() + d; for (var i = 0; i < 9; i++) { var at = t + i * 0.085 + (i % 3) * 0.013, f = 2350 + (i * 377) % 900; tone(f, 'sine', at, 0.002, 0.05 * (1 - i / 12), 0.5); tone(f * 1.52, 'sine', at, 0.002, 0.022, 0.35); } },
       sho: function () {
-        if (!on()) return; var t = ac.currentTime, lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(2600, t + 4); lp.connect(bus);
+        if (rec('sho', []) || !on()) return; var t = now(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(700, t); lp.frequency.linearRampToValueAtTime(2600, t + 4); lp.connect(bus);
         [440, 493.88, 587.33, 659.26, 739.99, 880, 987.77].forEach(function (f, i) { [0, 3].forEach(function (c) { var o = ac.createOscillator(), g = ac.createGain(), s = t + i * 0.22; o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c * (i % 2 ? 1 : -1); g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.017, s + 2.6); g.gain.setValueAtTime(0.017, t + 5); g.gain.linearRampToValueAtTime(0.0001, t + 8); o.connect(g); g.connect(lp); o.start(s); o.stop(t + 8.1); }); });
         [3.4, 4.1, 4.9].forEach(function (d, i) { tone([1174.7, 1480, 1760][i], 'sine', t + d, 0.01, 0.07, 2.6); });
       },
       hush: function () { if (!ac) return; var old = bus, t = ac.currentTime; old.gain.setValueAtTime(1, t); old.gain.linearRampToValueAtTime(0, t + 0.25); newBus(); },
-      info: function () { return ac ? ac.state : 'none'; }
+      info: function () { return ac ? ac.state : 'none'; },
+      // 告知動画用：鳴らさずに記録し、あとで別の AudioContext の時刻 t に同じ音を鳴らす
+      capture: function (on) { log = on ? [] : null; }, drain: function () { var q = log || []; if (log) log = []; return q; },
+      render: function (ctx, name, args, t) { var a = ac, b = bus; ac = ctx; bus = ctx.createGain(); bus.gain.value = 0.5; bus.connect(ctx.destination); when = t; try { self[name].apply(null, args); } finally { ac = a; bus = b; when = null; } }
     };
+    return self;
   })();
   $('btnSound').onclick = function () { app.sound = !app.sound; if (app.sound) { sfx.unlock(); sfx.bell(0.05); } else sfx.hush(); try { localStorage.setItem('my-ema-sound', app.sound ? '1' : '0'); } catch (e) { /* 保存できない環境 */ } refresh(); };
 
@@ -1135,6 +1141,7 @@ var EmaCore = (function () {
     seek: function (t) { app.t = t; app.done = t >= TL.end; refresh(); draw(); },
     state: function () { return { mode: app.mode, opening: app.open < C.OPEN, view: app.view, hand: app.hand, live: !!app.live, placing: app.placing && [app.placing.x, app.placing.y], t: app.t, done: app.done, ops: app.ops.length, hasInk: C.hasInk(app.ops), cheers: app.cheers, points: app.src.length, bb: app.bb, particles: parts.length, audio: sfx.info(), sound: app.sound, ops_: JSON.parse(JSON.stringify(app.ops)) }; },
     home: function () { return { sw: S.w, wide: S.wide, x: C.HOME.x, y: C.HOME.y, w: C.WRITE.w }; },
+    audio: { capture: sfx.capture, drain: sfx.drain, render: sfx.render },
     touchDown: down, touchMove: move, touchUp: up, start: hang, inkCanvas: inkCv, renderExport: renderExport, redraw: redrawInk
   };
 })();

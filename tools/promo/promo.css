@@ -1,0 +1,36 @@
+/* 告知動画の見た目。夜明け前の境内に、金の光。座標は 540×960 の CSS ピクセル（撮影は2倍）。 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--W); height: var(--H); overflow: hidden; }
+body { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; font-weight: 600; color: #fff4d8; background: #0a0b22; }
+
+#bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 8%, rgba(255, 206, 128, .28), transparent 46%), linear-gradient(#14174a 0%, #2c2250 22%, #21141f 48%, #120c1a 100%); }
+#camera { position: absolute; inset: 0; }
+#game-box { position: absolute; overflow: hidden; border-radius: 10px; background: #0a0b22; box-shadow: 0 0 0 1px rgba(240, 199, 101, .55), 0 0 60px rgba(255, 200, 110, .22); }
+#game { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; display: block; }
+#overlay { position: absolute; inset: 0; pointer-events: none; }
+
+/* 字幕：細い金の光をまとった明朝体。後ろを少し暗くして読みやすくする */
+.caption { position: absolute; left: 50%; width: 100%; padding: 34px 0; text-align: center; font-size: 45px; line-height: 1.5; letter-spacing: .12em; text-indent: .12em;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(9, 9, 30, .78), rgba(9, 9, 30, .5) 55%, transparent);
+  text-shadow: 0 0 18px rgba(255, 190, 90, .75), 0 0 4px rgba(20, 10, 30, .9), 0 2px 6px rgba(8, 6, 24, .95); }
+.caption span { display: block; }
+.flash { position: absolute; inset: 0; background: #fff3cf; }
+
+.card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.card.dim { background: radial-gradient(circle at 50% 44%, rgba(10, 10, 36, .84), rgba(10, 10, 36, .66)); }
+.card.end { background: radial-gradient(circle at 50% 33%, rgba(255, 214, 140, .5), rgba(255, 190, 110, .14) 34%, transparent 56%), linear-gradient(#14174a, #2b2150 45%, #160f22); }
+.card .inner { width: 90%; margin-bottom: 17%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.card img.logo { width: 390px; height: auto; margin-bottom: 14px; filter: drop-shadow(0 0 10px rgba(255, 214, 130, .85)) drop-shadow(0 0 34px rgba(255, 186, 84, .6)); }
+.card .title { font-size: 108px; line-height: 1.2; letter-spacing: .06em; text-indent: .06em; white-space: nowrap; color: #fff6de; text-shadow: 0 0 34px rgba(255, 184, 74, .75), 0 3px 12px rgba(0, 0, 0, .5); }
+.card.end .title { font-size: 62px; } .card.end .title br { display: none; }
+.card .sub { font-size: 29px; line-height: 1.7; letter-spacing: .08em; text-shadow: 0 0 14px rgba(255, 190, 90, .5), 0 2px 8px #0a0b22; }
+.card .cta { margin-top: 4px; padding: 14px 44px; border-radius: 14px; font-size: 31px; letter-spacing: .1em; text-indent: .1em; color: #fff; background: #c5341f; border: 2px solid #f0c765; }
+.card .url { font-family: "Hiragino Sans", sans-serif; font-size: 25px; font-weight: 600; letter-spacing: .02em; color: #ffe3a0; }
+
+/* 確認用モードだけで出す、ショート動画アプリの UI が重なる領域 */
+#guides { position: absolute; inset: 0; pointer-events: none; }
+#guides .zone { position: absolute; background: rgba(255, 0, 0, .18); outline: 2px dashed rgba(255, 0, 0, .7); }
+#guides .top { left: 0; right: 0; top: 0; height: 8%; }
+#guides .bottom { left: 0; right: 0; bottom: 0; height: 20%; }
+#guides .right { right: 0; top: 8%; bottom: 20%; width: 15%; }
+#timecode { position: absolute; left: 8px; top: 8px; font: 700 22px/1 monospace; color: #0f0; background: #000; padding: 4px 6px; }

@@ -43,6 +43,7 @@ npm test             # ロジックテスト 21 件（ブラウザ不要）
 npm run test:screen  # ビルドして画面テスト（playwright-core、実操作で書く→掛ける→書き出す。画像は screenshots/ へ）
 npm run build        # 公開用ファイルを dist/choema-2027/ に生成
 npm run ogp          # public/ogp.png を作り直す（実際の画面に筆で「世界平和」と書いて掛けた場面を撮る）
+npm run promo        # 告知動画を作り直す（下の「告知動画」）
 npm run deploy       # ビルドして Cloudflare Workers へ公開
 ```
 
@@ -50,12 +51,21 @@ npm run deploy       # ビルドして Cloudflare Workers へ公開
 - 画面テストでは 2D Canvas を CPU で描かせる（`tests/pw.js`）。Mac の Chrome の GPU 描画では線の縁の濃さが描くたびに少し変わり、「描き直しても同じ形」の画素比較が約 0.3% ずれて NG になるため。アプリの不具合ではない
 - 2027-01-01 の確認（Mac）：ロジック 21/21、画面テスト全項目合格。開発サーバーを Chrome（GPU 描画）で開き、書く→掛ける→昇る→画像シートまで動作を確認
 
+## 告知動画
+
+`npm run promo` で、実際の画面を1コマずつ撮って縦型 1080×1920・約30秒の動画を書き出す。出力先はこのフォルダの隣の `../video/`（`choema-2027-promo.mp4`、表紙 `-cover.jpg`、一覧 `-sheet.jpg`）で、リポジトリには含めない。
+
+- `PROMO_EVERY=15 npm run promo`：確認用。15コマおきの一覧画像だけを作る
+- `PROMO_ENCODE_ONLY=1 node tools/promo/record.mjs`：撮り直さずに音と書き出しだけやり直す
+- 台本は `tools/promo/scenario.js`、見た目は `promo.css`、曲は `make-bgm.mjs`。台本の時刻を変えたら、曲の区切りも合わせる
+- 曲は笙・おりん・箏・笛ふうの音を一から合成したもので、外部の音源は使っていない。掛ける音・鈴・和音はアプリの効果音
+
 ## ファイル構成
 
 ```
 index.html              本体（CSS・JS を含む1ファイル）
 public/                 favicon.svg と ogp.png（1200×630）。公開時に index.html と同じ場所へ置く
-tools/                  serve.mjs（開発サーバー）、build-dist.mjs（ビルド）、ogp/make-ogp.mjs（OGP 画像）
+tools/                  serve.mjs（開発サーバー）、build-dist.mjs（ビルド）、ogp/（OGP 画像と「世界平和」の筆の線）、promo/（告知動画）
 tests/                  logic.test.js、screens.js、pw.js（ブラウザの起動）
 docs/                   各版の制作指示書
 wrangler.jsonc          Cloudflare Workers の設定
